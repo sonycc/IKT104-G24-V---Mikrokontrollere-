@@ -51,7 +51,7 @@ int main(void)
 
         if (buttonpin == 0){
 
-            // PWM math
+            // PWM math, (better ways to do this and this is not perfect, there are overlaps between led1 100% and led2 0%)
             led1_value = ((ain.read())  -0.01)  *3;
             led2_value = ((ain.read())  -0.33)  *3;
             led3_value = ((ain.read())  -0.66)  *3;
@@ -99,7 +99,7 @@ int main(void)
 
 
 
-        // print the percentage and 16 bit normalized values (9600 BAUD)
+        // print the percentage values (9600 BAUD).
         printf("percentage: %3.3f %3.3f %3.3f \n", led1_value, led2_value, led3_value);
 
 
