@@ -106,7 +106,7 @@ int main(void)
 
 
         //sleep 10 times a second
-        ThisThread::sleep_for(200ms);
+        ThisThread::sleep_for(100ms);
     }
 }
 
