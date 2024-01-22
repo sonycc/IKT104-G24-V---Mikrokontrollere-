@@ -83,7 +83,7 @@ int main(void)
             led3.write(led3_value);
 
             //check 10 times a sec so sleep. Could also do this async in a different thread.
-            ThisThread::sleep_for(200ms);
+            ThisThread::sleep_for(100ms);
         }
 
         // output full brightnes
