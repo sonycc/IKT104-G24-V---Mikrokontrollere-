@@ -2,113 +2,86 @@
 #include <cstdio>
 #include <string>
 
-#include "DFRobot_RGBLCD.cpp"
+#include "DFRobot_RGBLCD1602.h"
+#include "HTS221Sensor.h"
 
 
-
-
-DigitalIn   buttonpin(D3); // Button Pin
-
-AnalogIn    ain(A5); // Potentiometer Pin
-
-PwmOut      led1(D0); // Led1 Pin
-PwmOut      led2(D1); // Led2 Pin
-PwmOut      led3(D2); // Led3 Pin
-
-
-
+DigitalIn   buttonpin(D1); // Button Pin
 DigitalOut myled(LED1); //onborad LED for debugging
 DigitalOut buttonled(LED2); //onborad LED for debugging
 
+DevI2C i2c(PB_11, PB_10);
+HTS221Sensor hts221(&i2c);
 
+    float hum;
+    float temp;
+    bool temp_hum;
 
 
 
 int main(void)
 {
+    temp_hum = false;
 
-    led1.period_ms(10);
-    led2.period_ms(10);
-    led3.period_ms(10);
-
-    float led1_value = 0;
-    float led2_value = 0;
-    float led3_value = 0;
+    I2C lcdI2C(D14, D15); 
+    DFRobot_RGBLCD1602 lcd(&lcdI2C); // Note: If you are using display V1.0, you will need to add RGB_ADDRESS_V10_7BIT as second parameter
+    lcd.init(); lcd.display(); lcd.printf("Hello World!");
 
 
-    while (1) {
+  // Init HTS221 with default params (NULL)
+  if (hts221.init(NULL) != 0) {
+    printf("Failed to initialize HTS221 device!\n");
+  }
 
-        // value to check for in the potentiometer
-        float potato = 0.3f;
-        
-        if (ain > potato) {
-            myled = 1;
-        } else {
-            myled = 0;
+  // Power up the HTS221 device
+  if (hts221.enable() != 0) {
+    printf("Failed to power up HTS221 device!\n");
+  }
+
+
+
+
+
+    while (true) {
+
+        hts221.get_humidity(&hum);
+        hts221.get_humidity(&temp);
+        printf("Humidity: %.1f %% | Temperature: %.1f C\n", hum, temp);
+
+        if (buttonpin == 1) {
+            if (temp_hum) {
+            temp_hum = false;
+            buttonled = 0;
+            }
+            else {
+            temp_hum = true;
+            buttonled = 1;
+            }
+        thread_sleep_until(200); //give the button time to registrer
         }
 
-        //check if the board detects the button
-        buttonled = buttonpin;
+    if (temp_hum) {
 
+    lcd.clear();
+    lcd.printf("Humidity: %.1f %%", hum);
+    
 
-        if (buttonpin == 0){
-
-            // PWM math, (better ways to do this and this is not perfect, there are overlaps between led1 100% and led2 0%)
-            led1_value = ((ain.read())  -0.01)  *3;
-            led2_value = ((ain.read())  -0.33)  *3;
-            led3_value = ((ain.read())  -0.66)  *3;
-
-            //floor and ceil capping
-            if (led1_value > 1.0f){
-                led1_value = 1.0f;
-            }
-            if (led2_value > 1.0f){
-                led2_value = 1.0f;
-            }
-            if (led3_value > 1.0f){
-                led3_value = 1.0f;
-            }
-
-            if (led1_value < 0.0f){
-                led1_value = 0.0f;
-            }
-            if (led2_value < 0.0f){
-                led2_value = 0.0f;
-            }
-            if (led3_value < 0.0f){
-                led3_value = 0.0f;
-            }
-
-            //set the output
-            led1.write(led1_value);
-            led2.write(led2_value);
-            led3.write(led3_value);
-
-            //check 10 times a sec so sleep. Could also do this async in a different thread.
-            ThisThread::sleep_for(200ms);
-        }
-
-        // output full brightnes
-        else if (buttonpin == 1) {
-        led1.write(1.0f);
-        led2.write(1.0f);
-        led3.write(1.0f);
-        }
-        
-        
-
-
-
-
-
-        // print the percentage values (9600 BAUD).
-        printf("percentage: %3.3f %3.3f %3.3f \n", led1_value, led2_value, led3_value);
-
-
-
-
-        //sleep 10 times a second
-        ThisThread::sleep_for(200ms);
+    lcd.setRGB(255*hum/100, 255*hum/100, 255);
     }
-}
+    else {
 
+    lcd.clear();
+    lcd.printf("Temp: %.1f C", temp);
+
+    if (temp < 20) {
+    lcd.setRGB(0, 0, 255); //set blue on "cold"
+    }else if (temp <= 24) {
+    lcd.setRGB(255, 160, 0); //set orange on "medium"
+    }else {
+    lcd.setRGB(255, 0, 0); //set red on "hot"
+    }
+
+    }
+    thread_sleep_for(1000); // check the value every second
+  }
+}

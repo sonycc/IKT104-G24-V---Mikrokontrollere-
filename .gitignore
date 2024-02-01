@@ -1,8 +1,5 @@
-.idea
-bin
-cmake-build-*
-obj
-venv
-*.db
-*.pyc
-*.swp
+BUILD
+mbed-os
+.mbed
+.github
+*.md
