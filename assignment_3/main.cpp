@@ -45,7 +45,7 @@ int main(void)
     while (true) {
 
         hts221.get_humidity(&hum);
-        hts221.get_humidity(&temp);
+        hts221.get_temperature(&temp);
         printf("Humidity: %.1f %% | Temperature: %.1f C\n", hum, temp);
 
         if (buttonpin == 1) {
@@ -66,7 +66,9 @@ int main(void)
     lcd.printf("Humidity: %.1f %%", hum);
     
 
-    lcd.setRGB(255*hum/100, 255*hum/100, 255);
+    lcd.setRGB(255*(100.0-hum)/100, 255*(100.0-hum)/100, 255);
+    // white    255 255 255
+    // blue     0   0   255
     }
     else {
 
