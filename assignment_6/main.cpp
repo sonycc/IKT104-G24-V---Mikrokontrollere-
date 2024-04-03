@@ -2,6 +2,9 @@
 #include <iostream>
 #include <cstdio>
 #include "json.hpp"
+#include <string>
+
+
 
 using json = nlohmann::json;
 
@@ -79,7 +82,7 @@ int main() {
       continue;
     }
 
-    const char host[] = "www.mocky.io";
+    const char host[] = "ikt104.andersenitc.no";
     result = network->gethostbyname(host, &address);
 
     if (result != NSAPI_ERROR_OK) {
@@ -104,8 +107,8 @@ int main() {
     printf("Successfully connected to server %s\n", host);
 
     // Create HTTP request
-    const char http_request[] = "GET /v3/8dc9d952-8937-4eec-978b-40bc0a5daba1 HTTP/1.1\r\n"
-                                "Host: www.mocky.io\r\n"
+    const char http_request[] = "GET /index.json HTTP/1.1\r\n"
+                                "Host: ikt104.andersenitc.no\r\n"
                                 "Connection: close\r\n"
                                 "\r\n";
 
@@ -154,40 +157,75 @@ int main() {
     nsapi_size_t remaining_bytes = HTTP_RESPONSE_BUF_SIZE;
     nsapi_size_or_error_t received_bytes = 0;
 
+    // Define the chunk size
+    constexpr size_t CHUNK_SIZE = 100;
+    char chunk[CHUNK_SIZE + 1]; // Plus 1 for '\0'
+
     // Loop as long as there are more data to read,
     // we might not read all in one call to recv()
     while (remaining_bytes > 0) {
-      nsapi_size_or_error_t result =
-          socket.recv(http_response + received_bytes, remaining_bytes);
+        nsapi_size_or_error_t result = socket.recv(chunk, CHUNK_SIZE);
 
-      // Negative return values from recv() are errors
-      if (result < 0) {
-        received_bytes = result;
-        break;
-      } else {
-        printf("Received %d bytes\n", result);
-      }
+        // Negative return values from recv() are errors
+        if (result < 0) {
+            received_bytes = result;
+            break;
+        } else {
+            printf("Received %d bytes\n", result);
+        }
 
-      // If the result is 0 there are no more bytes to read
-      if (result == 0) {
-        break;
-      }
+        // If the result is 0 there are no more bytes to read
+        if (result == 0) {
+            break;
+        }
 
-      received_bytes += result;
-      remaining_bytes -= result;
+        // Null-terminate the chunk
+        chunk[result] = '\0';
+
+        // Print the chunk
+        printf("%s", chunk);
+
+        // Store the chunk in the response buffer
+        strcat(http_response, chunk);
+
+        // Check if there are more data to read
+        remaining_bytes -= result;
+
+        // Check if we have received the complete response
+        if (remaining_bytes <= 0) {
+            break;
+        }
+
+        // Print separation between chunks
+        printf("...\n");
     }
 
-    if (received_bytes < 0) {
-      printf("Failed to read the HTTP response: %d\n", received_bytes);
-      continue;
-    }
+    // Print a newline to separate chunks from the complete response
+    printf("\n");
 
-    printf("\nReceived %d bytes with HTTP status code: %.*s\n", received_bytes,
-           strstr(http_response, "\n") - http_response, http_response);
-
-    // Take a look at the complete response, but before doing
-    // so make sure we have a null-terminated string
-    http_response[received_bytes] = '\0';
+    // Print the complete response
     printf("\nThe complete HTTP GET response:\n%s\n", http_response);
+
+
+
+    // Find the position where the JSON content starts
+    char* json_start = strstr(http_response, "{");
+    if (json_start == nullptr) {
+        printf("JSON content not found in the HTTP response\n");
+        return 1;
+    }
+
+    // Parse JSON content
+    
+        json jsonData = json::parse(json_start);
+        
+        // Print out first name, last name, and age
+        string firstName = jsonData["first name"];
+        string lastName = jsonData["last name"];
+        int age = jsonData["age"];
+
+        printf("First Name: %s\n", firstName.c_str());
+        printf("Last Name: %s\n", lastName.c_str());
+        printf("Age: %d\n", age);
   }
 }
