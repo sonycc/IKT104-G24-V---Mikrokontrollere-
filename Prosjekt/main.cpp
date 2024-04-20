@@ -4,6 +4,10 @@
  */
 
 #include "mbed.h"
+//ip
+//json
+//rgb display
+
 
 
 // Blinking rate in milliseconds
@@ -23,4 +27,20 @@ int main()
         led = !led;
         ThisThread::sleep_for(BLINKING_RATE);
     }
+}
+
+
+void IPGeolocation(){
+    //http://ip-api.com/json/
+}
+
+void getWeatherForecast(float latitude, float longditude){
+    //  https://api.met.no
+    //  /weatherapi/locationforecast/2.0/compact
+    //  ?lat="latitude"&lon="longditude"
+}
+
+
+void clock_1(){
+
 }
