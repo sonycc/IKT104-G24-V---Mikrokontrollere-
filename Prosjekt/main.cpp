@@ -14,6 +14,7 @@
 
 
 
+
 //ip
 
 //JSON
@@ -37,7 +38,7 @@ HTS221Sensor hts221(&i2c);
 
 
 
-
+#define WAIT_TIME_MS 500ms
 
 
 
@@ -47,11 +48,7 @@ HTS221Sensor hts221(&i2c);
 
 int main()
 {
-    while (true) {
-        GetInitialInformation();
-        printf("Test\n");
-        ThisThread::sleep_for(1s);
-    }
+
 }
 
 
