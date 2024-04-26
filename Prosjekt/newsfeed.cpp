@@ -3,13 +3,13 @@
 #include <iostream>
 
 
-void IPGeolocation(){
+void getFeed(){
     //http://ip-api.com/json/
-    printf("got IP\n");
+    printf("Feed gotten\n");
 }
 
-void getWeatherForecast(float latitude, float longditude){
-    printf("Got wetaher");
+void postFeed(){
+    printf("Feed Posted");
     //  https://api.met.no
     //  /weatherapi/locationforecast/2.0/compact
     //  ?lat="latitude"&lon="longditude"

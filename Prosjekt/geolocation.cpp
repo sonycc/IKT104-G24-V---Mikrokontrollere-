@@ -9,4 +9,6 @@ void IPGeolocation(){
 }
 
 
-void GetInitialInformation{}
+void GetInitialInformation(){
+    printf("got info\n");
+}
