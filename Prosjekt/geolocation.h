@@ -4,4 +4,6 @@
 
 void IPGeolocation();
 
+void GetInitialInformation();
+
 #endif

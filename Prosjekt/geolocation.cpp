@@ -8,3 +8,5 @@ void IPGeolocation(){
     printf("got IP\n");
 }
 
+
+void GetInitialInformation{}
