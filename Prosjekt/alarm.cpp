@@ -73,10 +73,24 @@ void soundAlarm() {
     lcd.printf("Alarm (A) %02d:%02d", alarmHour, alarmMinute);
 }
 
-void muteAlarm() {
+void snoozeMute() {
     speaker = 0; 
     lcd.locate(0,1);
     lcd.printf("                ");
+}
+
+//oppg6
+void muteAlarm() {
+    speaker = 0;
+    snoozeTimeout.detach();
+    autoMuteTimeout.detach();
+
+    lcd.locate(0,1);
+    if (alarmSet) {
+        lcd.printf("Alarm      %02d:%02d", alarmHour, alarmMinute);
+    } else {
+        lcd.printf("                ");
+    }
 }
 
 */

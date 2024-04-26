@@ -7,54 +7,54 @@
 
 void tempHum() {
 
-I2C lcdI2C(D14, D15);
-DevI2C i2c(PB_11, PB_10);
+    I2C lcdI2C(D14, D15);
+    DevI2C i2c(PB_11, PB_10);
 
 
-DFRobot_RGBLCD1602 lcd(&lcdI2C, RGB_ADDRESS_V10_7BIT);
+    DFRobot_RGBLCD1602 lcd(&lcdI2C, RGB_ADDRESS_V10_7BIT);
 
-HTS221Sensor hts221(&i2c);
+    HTS221Sensor hts221(&i2c);
 
-bool displayHumidity = false;
+    bool displayHumidity = false;
 
-lcd.init(); 
-lcd.display(); 
-lcd.clear(); 
+    lcd.init(); 
+    lcd.display(); 
+    lcd.clear(); 
 
-if (hts221.init(NULL) != 0){
-lcd.printf ("failed to initialize HTS221 device");
-}
+    if (hts221.init(NULL) != 0){
+    lcd.printf ("failed to initialize HTS221 device");
+    }
 
-if (hts221.enable() != 0){
-    lcd.printf ("failed to enable HTS221 device");
-}
-
-
-while (true) {
+    if (hts221.enable() != 0){
+        lcd.printf ("failed to enable HTS221 device");
+    }
 
 
-float hum;
-float temp;
+    while (true) {
 
-    lcd.clear();
 
-    lcd.printf("Temp: ");
+        float hum;
+        float temp;
 
-    hts221.get_temperature(&temp);
+            lcd.clear();
 
-    lcd.printf ("%.1f C", temp);
+            lcd.printf("Temp: ");
 
-    lcd.setCursor(0, 1);
+            hts221.get_temperature(&temp);
 
-    lcd.printf("Humidity: ");
+            lcd.printf ("%.1f C", temp);
 
-    hts221.get_humidity(&hum);
+            lcd.setCursor(0, 1);
 
-    lcd.printf ("%.1f %%", hum);
+            lcd.printf("Humidity: ");
 
-  
-thread_sleep_for(WAIT_TIME_MS);
+            hts221.get_humidity(&hum);
 
-}
+            lcd.printf ("%.1f %%", hum);
+
+        
+        thread_sleep_for(WAIT_TIME_MS);
+
+    }
 
 }

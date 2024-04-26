@@ -77,10 +77,7 @@ int main()
      alarmTicker.attach(&checkAlarm, 60.0);
     */
      
-     
-     while (true) {
-        ThisThread::sleep_for(1000);
-    }
+
 }
 
 
