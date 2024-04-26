@@ -11,4 +11,5 @@ void incrementMinute();
 void soundAlarm();
 void muteAlarm();
 void snoozeAlarm();
+void snoozeMute() 
 #endif
