@@ -1,8 +1,7 @@
 // geolocation.h
-#ifndef GEOLOCATION_H
-#define GEOLOCATION_H
+#ifndef TEMPHUM_H
+#define TEMPHUM_H
 
-void IPGeolocation();
-void getWeatherForecast(float latitude, float longitude);
+void tempHum();
 
 #endif
