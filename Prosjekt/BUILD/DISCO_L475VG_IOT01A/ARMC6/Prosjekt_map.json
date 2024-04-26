@@ -24,9 +24,9 @@
     {
         "module": "DFRobot_RGBLCD1602.o",
         "size": {
-            ".text": 280,
+            ".text": 1154,
             ".data": 0,
-            ".bss": 4,
+            ".bss": 58,
             ".text-delta": 0,
             ".data-delta": 0,
             ".bss-delta": 0
@@ -35,7 +35,7 @@
     {
         "module": "HTS221\\HTS221Sensor.o",
         "size": {
-            ".text": 1112,
+            ".text": 1128,
             ".data": 0,
             ".bss": 0,
             ".text-delta": 0,
@@ -46,7 +46,7 @@
     {
         "module": "HTS221\\HTS221_driver.o",
         "size": {
-            ".text": 869,
+            ".text": 931,
             ".data": 0,
             ".bss": 0,
             ".text-delta": 0,
@@ -145,9 +145,9 @@
     {
         "module": "main.o",
         "size": {
-            ".text": 470,
+            ".text": 318,
             ".data": 0,
-            ".bss": 1133,
+            ".bss": 749,
             ".text-delta": 0,
             ".data-delta": 0,
             ".bss-delta": 0
@@ -167,7 +167,7 @@
     {
         "module": "mbed-os\\connectivity",
         "size": {
-            ".text": 483,
+            ".text": 533,
             ".data": 0,
             ".bss": 0,
             ".text-delta": 0,
@@ -211,7 +211,7 @@
     {
         "module": "mbed-os\\platform",
         "size": {
-            ".text": 8418,
+            ".text": 8426,
             ".data": 64,
             ".bss": 361,
             ".text-delta": 0,
@@ -275,6 +275,17 @@
         }
     },
     {
+        "module": "temphum.o",
+        "size": {
+            ".text": 364,
+            ".data": 0,
+            ".bss": 0,
+            ".text-delta": 4,
+            ".data-delta": 0,
+            ".bss-delta": 0
+        }
+    },
+    {
         "module": "weather.o",
         "size": {
             ".text": 28,
@@ -287,10 +298,10 @@
     },
     {
         "summary": {
-            "static_ram": 19234,
+            "static_ram": 18904,
             "static_ram_delta": 0,
-            "total_flash": 146997,
-            "total_flash_delta": 0
+            "total_flash": 148219,
+            "total_flash_delta": 4
         }
     }
 ]

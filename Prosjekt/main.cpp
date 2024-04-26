@@ -27,12 +27,14 @@ I2C lcdI2C(D14, D15);
 DFRobot_RGBLCD1602 lcd(&lcdI2C);
 
 //Humidity and Temperature
+/*
 #include "HTS221Sensor.h"
 DevI2C i2c(PB_11, PB_10);
 HTS221Sensor hts221(&i2c);
+*/
 
 #include "geolocation.h"
-//#include "alarm.h"
+#include "alarm.h"
 #include "clock.h"
 #include "newsfeed.h"
 #include "weather.h"
@@ -65,9 +67,14 @@ Ticker alarmTicker;
 int main()
 {
     while (true) {
+
+        tempHum(lcd);
+
         IPGeolocation();
         printf("Test\n");
         ThisThread::sleep_for(1s);
+
+
     }
     /*
     setButton.rise(&setAlarm);
