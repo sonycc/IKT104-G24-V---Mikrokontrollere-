@@ -1,6 +1,6 @@
 // geolocation.h
-#ifndef GEOLOCATION_H
-#define GEOLOCATION_H
+#ifndef CLOCK_H
+#define CLOCK_H
 
 void IPGeolocation();
 void getWeatherForecast(float latitude, float longitude);

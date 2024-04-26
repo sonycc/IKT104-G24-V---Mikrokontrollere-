@@ -2,31 +2,8 @@
  * @file alarm.cpp
  * @author Arne August Dalene
  */
-#include "mbed.h"
-#include <cstdio>
-#include "TextLCD.h"
-#include "geolocation.h"
-#include "alarm.h"
 
-//oppgave3
-TextLCD lcd(D2, D3, D4, D5, D6, D7); 
-
-InterruptIn setButton(PA_10);  
-InterruptIn incHourButton(PB_3);  
-InterruptIn incMinuteButton(PB_5);  
-extern PwmOut speaker;
-extern TextLCD lcd;
-extern int alarmHour;
-extern int alarmMinute;
-int alarmHour = 0;
-int alarmMinute = 0;
-bool alarmSet = false;
-Timeout snoozeTimeout;
-Timeout autoMuteTimeout;
-PwmOut speaker(D9);
-
-Ticker alarmTicker;
-
+/*
 void soundAlarm() {
     
     speaker.period(1.0 / 440);
@@ -35,8 +12,7 @@ void soundAlarm() {
     
     ThisThread::sleep_for(600000); 
     speaker = 0;  
-    lcd.locate(0,1);
-    lcd.printf("                ");  
+    lcd.c
 }
 
 void checkAlarm() {
@@ -102,20 +78,5 @@ void muteAlarm() {
     lcd.locate(0,1);
     lcd.printf("                ");
 }
-int main()
-{
-    while (true) {
-        IPGeolocation();
-        printf("Test\n");
-        ThisThread::sleep_for(1s);
-    }
-    setButton.rise(&setAlarm);
-    incHourButton.rise(&incrementHour);
-    incMinuteButton.rise(&incrementMinute);
 
-     alarmTicker.attach(&checkAlarm, 60.0);
-     
-     while (true) {
-        ThisThread::sleep_for(1000);
-    }
-}
+*/
