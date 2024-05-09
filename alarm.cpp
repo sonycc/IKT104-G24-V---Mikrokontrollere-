@@ -30,7 +30,7 @@ void checkAlarm(DFRobot_RGBLCD1602& lcd) {
     
     if (timeInfo->tm_hour == alarmHour && timeInfo->tm_min == alarmMinute) {
         soundAlarm();
-        lcd.locate(0,1);
+        lcd.setCursor(0,1);
         lcd.printf("Alarm (A) %02d:%02d", alarmHour, alarmMinute);
     }
 }
@@ -39,10 +39,10 @@ void setAlarm(DFRobot_RGBLCD1602& lcd) {
     alarmSet = !alarmSet;
     if (alarmSet) {
 
-        lcd.locate(0,1);
+        lcd.setCursor(0,1);
         lcd.printf("Alarm      %02d:%02d", alarmHour, alarmMinute);
     } else {
-        lcd.locate(0,1);
+        lcd.setCursor(0,1);
         lcd.printf("                ");
     }
 }
@@ -50,7 +50,7 @@ void setAlarm(DFRobot_RGBLCD1602& lcd) {
 void incrementHour(DFRobot_RGBLCD1602& lcd) {
     alarmHour = (alarmHour + 1) % 24;
     if (alarmSet) {
-        lcd.locate(0,1);
+        lcd.setCursor(0,1);
         lcd.printf("Alarm      %02d:%02d", alarmHour, alarmMinute);
     }
 }
@@ -58,7 +58,7 @@ void incrementHour(DFRobot_RGBLCD1602& lcd) {
 void incrementMinute(DFRobot_RGBLCD1602& lcd) {
     alarmMinute = (alarmMinute + 1) % 60;
     if (alarmSet) {
-        lcd.locate(0,1);
+        lcd.setCursor(0,1);
         lcd.printf("Alarm      %02d:%02d", alarmHour, alarmMinute);
     }
 }
@@ -69,20 +69,20 @@ void snoozeAlarm(DFRobot_RGBLCD1602& lcd) {
     snoozeTimeout.detach();
     autoMuteTimeout.detach();
     snoozeTimeout.attach(&soundAlarm, 300); 
-    lcd.locate(0,1);
+    lcd.setCursor(0,1);
     lcd.printf("Alarm (S) %02d:%02d", alarmHour, alarmMinute);
 }
 void soundAlarm(DFRobot_RGBLCD1602& lcd) {
     speaker.period(1.0 / 440);
     speaker = 0.5;
     autoMuteTimeout.attach(&muteAlarm, 600); 
-    lcd.locate(0,1);
+    lcd.setCursor(0,1);
     lcd.printf("Alarm (A) %02d:%02d", alarmHour, alarmMinute);
 }
 
 void snoozeMute(DFRobot_RGBLCD1602& lcd) {
     speaker = 0; 
-    lcd.locate(0,1);
+    lcd.setCursor(0,1);
     lcd.printf("                ");
 }
 
@@ -93,7 +93,7 @@ void muteAlarm(DFRobot_RGBLCD1602& lcd) {
     snoozeTimeout.detach();
     autoMuteTimeout.detach();
 
-    lcd.locate(0,1);
+    lcd.setCursor(0,1);
     if (alarmSet) {
         lcd.printf("Alarm      %02d:%02d", alarmHour, alarmMinute);
     } else {
