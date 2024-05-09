@@ -65,34 +65,19 @@ void incrementMinute(DFRobot_RGBLCD1602& lcd) {
     }
 }
 
-
-
+// Constructor initializes constants and sets default values
 AlarmManager::AlarmManager() 
 : snooze_duration(300), mute_duration(600), alarm_time(0), snoozed_until(0), mute_alarm_time(0) {
-
-void snoozeAlarm(DFRobot_RGBLCD1602& lcd) {
-    
-    speaker = 0; 
-    //Timeout.detach();
-    //autoMuteTimeout.detach();
-    //Timeout.attach(&soundAlarm, 300s); 
-    lcd.setCursor(0,1);
-    lcd.printf("Alarm (S) %02d:%02d", alarmHour, alarmMinute);
-}
-void soundAlarmSnooze(DFRobot_RGBLCD1602& lcd) {
-    speaker.period(1.0 / 440);
-    speaker = 0.5;
-    //Timeout.attach(&muteAlarm, 600s); 
-    lcd.setCursor(0,1);
-    lcd.printf("Alarm (A) %02d:%02d", alarmHour, alarmMinute);
 }
 
+// Set the alarm time and initialize mute time
 void AlarmManager::setAlarm(time_t atime) {
     alarm_time = atime;
-    snoozed_until = 0;  
-    mute_alarm_time = alarm_time + mute_duration; 
+    snoozed_until = 0;  // Reset snooze time
+    mute_alarm_time = alarm_time + mute_duration; // Initialize mute time based on the alarm time
 }
 
+// Snooze the alarm for a defined duration
 void AlarmManager::snoozeAlarm() {
     if (isAlarmActive()) {
         time_t current_time = time(NULL);
@@ -101,31 +86,36 @@ void AlarmManager::snoozeAlarm() {
     }
 }
 
+// Check the current alarm status
 void AlarmManager::checkAlarm() {
     time_t current_time = time(NULL);
     if (current_time >= snoozed_until && snoozed_until != 0) {
         activateAlarmSound();
         printf("Alarm snoozed. Next mute time set for %s\n", formatTime(mute_alarm_time).c_str());
-        snoozed_until = 0; 
-        mute_alarm_time = current_time + mute_duration; 
+        snoozed_until = 0; // Reset snooze
+        mute_alarm_time = current_time + mute_duration; // Update mute time
     }
 }
 
+// Check if the alarm is active
 bool AlarmManager::isAlarmActive() {
     time_t current_time = time(NULL);
     return (current_time >= alarm_time && current_time < mute_alarm_time);
 }
 
+// Activate the alarm sound
 void AlarmManager::activateAlarmSound() {
     printf("Alarm Sound Activated\n");
 }
 
+// Format time to human-readable string (assuming POSIX environment)
 std::string AlarmManager::formatTime(time_t time) {
     char buffer[30];
     struct tm *timeinfo = localtime(&time);
     strftime(buffer, 30, "%H:%M", timeinfo);
     return std::string(buffer);
 }
+
 
 
 //oppg6
