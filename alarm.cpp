@@ -6,11 +6,12 @@
 #include <cstdio>
 #include "geolocation.h"
 #include "alarm.h"
+#include "main.cpp"
 
 //oppgave3
 
 
-void soundAlarm() {
+void soundAlarm(DFRobot_RGBLCD1602& lcd) {
     
     speaker.period(1.0 / 440);
     speaker = 0.5;  
@@ -18,10 +19,10 @@ void soundAlarm() {
     
     ThisThread::sleep_for(600000); 
     speaker = 0;  
-    lcd.c
+    lcd.clear()
 }
 
-void checkAlarm() {
+void checkAlarm(DFRobot_RGBLCD1602& lcd) {
 
     time_t seconds = time(NULL);
     struct tm *timeInfo = localtime(&seconds);
@@ -34,7 +35,7 @@ void checkAlarm() {
     }
 }
 //oppgave4
-void setAlarm() {
+void setAlarm(DFRobot_RGBLCD1602& lcd) {
     alarmSet = !alarmSet;
     if (alarmSet) {
 
@@ -46,7 +47,7 @@ void setAlarm() {
     }
 }
 
-void incrementHour() {
+void incrementHour(DFRobot_RGBLCD1602& lcd) {
     alarmHour = (alarmHour + 1) % 24;
     if (alarmSet) {
         lcd.locate(0,1);
@@ -54,7 +55,7 @@ void incrementHour() {
     }
 }
 
-void incrementMinute() {
+void incrementMinute(DFRobot_RGBLCD1602& lcd) {
     alarmMinute = (alarmMinute + 1) % 60;
     if (alarmSet) {
         lcd.locate(0,1);
@@ -62,7 +63,7 @@ void incrementMinute() {
     }
 }
 //oppgave 5
-void snoozeAlarm() {
+void snoozeAlarm(DFRobot_RGBLCD1602& lcd) {
     
     speaker = 0; 
     snoozeTimeout.detach();
@@ -71,7 +72,7 @@ void snoozeAlarm() {
     lcd.locate(0,1);
     lcd.printf("Alarm (S) %02d:%02d", alarmHour, alarmMinute);
 }
-void soundAlarm() {
+void soundAlarm(DFRobot_RGBLCD1602& lcd) {
     speaker.period(1.0 / 440);
     speaker = 0.5;
     autoMuteTimeout.attach(&muteAlarm, 600); 
@@ -79,7 +80,7 @@ void soundAlarm() {
     lcd.printf("Alarm (A) %02d:%02d", alarmHour, alarmMinute);
 }
 
-void snoozeMute() {
+void snoozeMute(DFRobot_RGBLCD1602& lcd) {
     speaker = 0; 
     lcd.locate(0,1);
     lcd.printf("                ");
@@ -87,7 +88,7 @@ void snoozeMute() {
 
 
 //oppg6
-void muteAlarm() {
+void muteAlarm(DFRobot_RGBLCD1602& lcd) {
     speaker = 0;
     snoozeTimeout.detach();
     autoMuteTimeout.detach();
