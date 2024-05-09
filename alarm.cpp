@@ -2,6 +2,15 @@
  * @file alarm.cpp
  * @author Arne August Dalene
  */
+<<<<<<< HEAD
+#include "mbed.h"
+#include <cstdio>
+#include "geolocation.h"
+#include "alarm.h"
+
+//oppgave3
+=======
+>>>>>>> c3879bc87e8160e6a64917f68a2accc9be9b2d6f
 
 /*
 void soundAlarm() {
@@ -78,6 +87,14 @@ void snoozeMute() {
     lcd.locate(0,1);
     lcd.printf("                ");
 }
+<<<<<<< HEAD
+//oppg6
+void muteAlarm() {
+    speaker = 0;
+    snoozeTimeout.detach();
+    autoMuteTimeout.detach();
+
+=======
 
 //oppg6
 void muteAlarm() {
@@ -85,6 +102,7 @@ void muteAlarm() {
     snoozeTimeout.detach();
     autoMuteTimeout.detach();
 
+>>>>>>> c3879bc87e8160e6a64917f68a2accc9be9b2d6f
     lcd.locate(0,1);
     if (alarmSet) {
         lcd.printf("Alarm      %02d:%02d", alarmHour, alarmMinute);
@@ -93,4 +111,99 @@ void muteAlarm() {
     }
 }
 
+*/
+/**
+int alarmHour = 0;
+int alarmMinute = 0;
+bool alarmEnabled = false;
+
+void displayAlarmTime();
+
+void setHour() {
+    alarmHour = (alarmHour + 1) % 24;
+    displayAlarmTime();
+}
+
+void setMinute() {
+    alarmMinute = (alarmMinute + 1) % 60;
+    displayAlarmTime();
+}
+
+void enableAlarm() {
+    alarmEnabled = !alarmEnabled;
+    displayAlarmTime();
+}
+
+void displayAlarmTime() {
+    lcd.locate(0, 1); 
+    if (alarmEnabled) {
+        lcd.printf("Alarm      %02d:%02d", alarmHour, alarmMinute);
+    } else {
+        lcd.printf("Alarm off        "); // Clear the alarm display
+    }
+}
+
+int alarmHour = 7; 
+int alarmMinute = 30;
+bool alarmEnabled = false;
+
+Timeout muteTimer;
+
+void muteAlarm() {
+    piezo = 0; 
+    lcd.locate(0,1);
+    lcd.printf("                "); 
+}
+void soundAlarm() {
+    piezo.period(1.0 / 440); 
+    piezo = 0.5;
+
+   
+    lcd.locate(0,1);
+    lcd.printf("Alarm (A)  %02d:%02d", alarmHour, alarmMinute);
+}
+void checkAlarm() {
+    time_t rawtime;
+    struct tm *currentTime;
+    time(&rawtime);
+    currentTime = localtime(&rawtime);
+
+    if (alarmEnabled && 
+        currentTime->tm_hour == alarmHour && 
+        currentTime->tm_min == alarmMinute) {
+        soundAlarm();
+    }
+}
+
+int alarmHour = 7; 
+int alarmMinute = 30;
+bool alarmEnabled = false;
+
+Timeout muteTimeout;
+
+void muteAlarm() {
+    piezo = 0;
+    lcd.locate(0,1);
+    lcd.printf("               "); 
+}
+
+void soundAlarm() {
+    if (alarmEnabled) {
+        piezo.period(1.0 / 440); 
+        piezo = 0.5; 
+        lcd.locate(0,1);
+        lcd.printf("Alarm (A)  %02d:%02d", alarmHour, alarmMinute);
+        muteTimeout.attach(&muteAlarm, 600); 
+    }
+}
+
+void checkAlarm() {
+    time_t rawtime;
+    struct tm *currentTime;
+    time(&rawtime);
+    currentTime = localtime(&rawtime);
+    if (alarmEnabled && currentTime->tm_hour == alarmHour && currentTime->tm_min == alarmMinute) {
+        soundAlarm();c
+    }
+}
 */
