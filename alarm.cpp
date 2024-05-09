@@ -8,6 +8,8 @@
 #include "alarm.h"
 #include "main.cpp"
 
+
+#include "DFRobot_RGBLCD1602.h"
 //oppgave3
 
 
@@ -72,7 +74,7 @@ void snoozeAlarm(DFRobot_RGBLCD1602& lcd) {
     lcd.setCursor(0,1);
     lcd.printf("Alarm (S) %02d:%02d", alarmHour, alarmMinute);
 }
-void soundAlarm(DFRobot_RGBLCD1602& lcd) {
+void soundAlarmSnooze(DFRobot_RGBLCD1602& lcd) {
     speaker.period(1.0 / 440);
     speaker = 0.5;
     autoMuteTimeout.attach(&muteAlarm, 600); 
