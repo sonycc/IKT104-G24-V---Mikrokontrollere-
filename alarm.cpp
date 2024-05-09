@@ -2,208 +2,103 @@
  * @file alarm.cpp
  * @author Arne August Dalene
  */
-<<<<<<< HEAD
 #include "mbed.h"
 #include <cstdio>
 #include "geolocation.h"
 #include "alarm.h"
+#include "main.cpp"
 
+
+#include "DFRobot_RGBLCD1602.h"
 //oppgave3
-=======
->>>>>>> c3879bc87e8160e6a64917f68a2accc9be9b2d6f
 
-/*
-void soundAlarm() {
+
+void soundAlarm(DFRobot_RGBLCD1602& lcd) {
     
     speaker.period(1.0 / 440);
     speaker = 0.5;  
 
     
-    ThisThread::sleep_for(600000); 
+    ThisThread::sleep_for(600s); 
     speaker = 0;  
-    lcd.c
+    lcd.clear();
 }
 
-void checkAlarm() {
+void checkAlarm(DFRobot_RGBLCD1602& lcd) {
 
     time_t seconds = time(NULL);
     struct tm *timeInfo = localtime(&seconds);
 
     
     if (timeInfo->tm_hour == alarmHour && timeInfo->tm_min == alarmMinute) {
-        soundAlarm();
-        lcd.locate(0,1);
+        soundAlarm(lcd);
+        lcd.setCursor(0,1);
         lcd.printf("Alarm (A) %02d:%02d", alarmHour, alarmMinute);
     }
 }
 //oppgave4
-void setAlarm() {
+void setAlarm(DFRobot_RGBLCD1602& lcd) {
     alarmSet = !alarmSet;
     if (alarmSet) {
 
-        lcd.locate(0,1);
+        lcd.setCursor(0,1);
         lcd.printf("Alarm      %02d:%02d", alarmHour, alarmMinute);
     } else {
-        lcd.locate(0,1);
+        lcd.setCursor(0,1);
         lcd.printf("                ");
     }
 }
 
-void incrementHour() {
+void incrementHour(DFRobot_RGBLCD1602& lcd) {
     alarmHour = (alarmHour + 1) % 24;
     if (alarmSet) {
-        lcd.locate(0,1);
+        lcd.setCursor(0,1);
         lcd.printf("Alarm      %02d:%02d", alarmHour, alarmMinute);
     }
 }
 
-void incrementMinute() {
+void incrementMinute(DFRobot_RGBLCD1602& lcd) {
     alarmMinute = (alarmMinute + 1) % 60;
     if (alarmSet) {
-        lcd.locate(0,1);
+        lcd.setCursor(0,1);
         lcd.printf("Alarm      %02d:%02d", alarmHour, alarmMinute);
     }
 }
 //oppgave 5
-void snoozeAlarm() {
+void snoozeAlarm(DFRobot_RGBLCD1602& lcd) {
     
     speaker = 0; 
     snoozeTimeout.detach();
     autoMuteTimeout.detach();
-    snoozeTimeout.attach(&soundAlarm, 300); 
-    lcd.locate(0,1);
+    snoozeTimeout.attach(&soundAlarm, 300s); 
+    lcd.setCursor(0,1);
     lcd.printf("Alarm (S) %02d:%02d", alarmHour, alarmMinute);
 }
-void soundAlarm() {
+void soundAlarmSnooze(DFRobot_RGBLCD1602& lcd) {
     speaker.period(1.0 / 440);
     speaker = 0.5;
-    autoMuteTimeout.attach(&muteAlarm, 600); 
-    lcd.locate(0,1);
+    autoMuteTimeout.attach(&muteAlarm, 600s); 
+    lcd.setCursor(0,1);
     lcd.printf("Alarm (A) %02d:%02d", alarmHour, alarmMinute);
 }
 
-void snoozeMute() {
+void snoozeMute(DFRobot_RGBLCD1602& lcd) {
     speaker = 0; 
-    lcd.locate(0,1);
+    lcd.setCursor(0,1);
     lcd.printf("                ");
 }
-<<<<<<< HEAD
+
+
 //oppg6
-void muteAlarm() {
+void muteAlarm(DFRobot_RGBLCD1602& lcd) {
     speaker = 0;
     snoozeTimeout.detach();
     autoMuteTimeout.detach();
 
-=======
-
-//oppg6
-void muteAlarm() {
-    speaker = 0;
-    snoozeTimeout.detach();
-    autoMuteTimeout.detach();
-
->>>>>>> c3879bc87e8160e6a64917f68a2accc9be9b2d6f
-    lcd.locate(0,1);
+    lcd.setCursor(0,1);
     if (alarmSet) {
         lcd.printf("Alarm      %02d:%02d", alarmHour, alarmMinute);
     } else {
         lcd.printf("                ");
     }
 }
-
-*/
-/**
-int alarmHour = 0;
-int alarmMinute = 0;
-bool alarmEnabled = false;
-
-void displayAlarmTime();
-
-void setHour() {
-    alarmHour = (alarmHour + 1) % 24;
-    displayAlarmTime();
-}
-
-void setMinute() {
-    alarmMinute = (alarmMinute + 1) % 60;
-    displayAlarmTime();
-}
-
-void enableAlarm() {
-    alarmEnabled = !alarmEnabled;
-    displayAlarmTime();
-}
-
-void displayAlarmTime() {
-    lcd.locate(0, 1); 
-    if (alarmEnabled) {
-        lcd.printf("Alarm      %02d:%02d", alarmHour, alarmMinute);
-    } else {
-        lcd.printf("Alarm off        "); // Clear the alarm display
-    }
-}
-
-int alarmHour = 7; 
-int alarmMinute = 30;
-bool alarmEnabled = false;
-
-Timeout muteTimer;
-
-void muteAlarm() {
-    piezo = 0; 
-    lcd.locate(0,1);
-    lcd.printf("                "); 
-}
-void soundAlarm() {
-    piezo.period(1.0 / 440); 
-    piezo = 0.5;
-
-   
-    lcd.locate(0,1);
-    lcd.printf("Alarm (A)  %02d:%02d", alarmHour, alarmMinute);
-}
-void checkAlarm() {
-    time_t rawtime;
-    struct tm *currentTime;
-    time(&rawtime);
-    currentTime = localtime(&rawtime);
-
-    if (alarmEnabled && 
-        currentTime->tm_hour == alarmHour && 
-        currentTime->tm_min == alarmMinute) {
-        soundAlarm();
-    }
-}
-
-int alarmHour = 7; 
-int alarmMinute = 30;
-bool alarmEnabled = false;
-
-Timeout muteTimeout;
-
-void muteAlarm() {
-    piezo = 0;
-    lcd.locate(0,1);
-    lcd.printf("               "); 
-}
-
-void soundAlarm() {
-    if (alarmEnabled) {
-        piezo.period(1.0 / 440); 
-        piezo = 0.5; 
-        lcd.locate(0,1);
-        lcd.printf("Alarm (A)  %02d:%02d", alarmHour, alarmMinute);
-        muteTimeout.attach(&muteAlarm, 600); 
-    }
-}
-
-void checkAlarm() {
-    time_t rawtime;
-    struct tm *currentTime;
-    time(&rawtime);
-    currentTime = localtime(&rawtime);
-    if (alarmEnabled && currentTime->tm_hour == alarmHour && currentTime->tm_min == alarmMinute) {
-        soundAlarm();c
-    }
-}
-*/
