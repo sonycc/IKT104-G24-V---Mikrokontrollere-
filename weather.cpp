@@ -7,6 +7,8 @@
 
 
 std::string getWeather(float latitude, float longditude){
+    
+/*
 
 "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=" latitude "&lon=" longditude;
 
@@ -15,6 +17,7 @@ std::string getWeather(float latitude, float longditude){
         return;
     }
     
+*/
 
     return "temp message";
 
