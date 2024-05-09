@@ -108,6 +108,8 @@ BUILD\DISCO_L475VG_IOT01A\ARMC6\mbed-os\targets\TARGET_STM\mbed_overrides.o: \
   mbed-os\platform\include\platform\mbed_retarget.h \
   mbed-os\targets\TARGET_STM\rtc_api_hal.h \
   mbed-os\hal\include\hal\rtc_api.h mbed-os\targets\TARGET_STM\device.h \
+  mbed-os\targets\TARGET_STM\stm_i2c_api.h \
+  mbed-os\targets\TARGET_STM\TARGET_STM32L4\i2c_device.h \
   mbed-os\targets\TARGET_STM\us_ticker_defines.h \
   mbed-os\targets\TARGET_STM\TARGET_STM32L4\us_ticker_data.h \
   mbed-os\targets\TARGET_STM\lp_ticker_defines.h \

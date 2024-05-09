@@ -108,6 +108,8 @@ BUILD\DISCO_L475VG_IOT01A\ARMC6\mbed-os\drivers\source\CAN.o: \
   mbed-os\targets\TARGET_STM\TARGET_STM32L4\STM32Cube_FW\STM32L4xx_HAL_Driver\stm32l4xx_ll_rtc.h \
   mbed-os\targets\TARGET_STM\TARGET_STM32L4\STM32Cube_FW\STM32L4xx_HAL_Driver\stm32l4xx_ll_pwr.h \
   mbed-os\targets\TARGET_STM\TARGET_STM32L4\STM32Cube_FW\STM32L4xx_HAL_Driver\stm32l4xx_ll_rcc.h \
+  mbed-os\targets\TARGET_STM\stm_i2c_api.h \
+  mbed-os\targets\TARGET_STM\TARGET_STM32L4\i2c_device.h \
   mbed-os\targets\TARGET_STM\us_ticker_defines.h \
   mbed-os\targets\TARGET_STM\TARGET_STM32L4\us_ticker_data.h \
   mbed-os\targets\TARGET_STM\lp_ticker_defines.h \
@@ -144,4 +146,5 @@ BUILD\DISCO_L475VG_IOT01A\ARMC6\mbed-os\drivers\source\CAN.o: \
   mbed-os\rtos\include\rtos\Kernel.h \
   mbed-os\platform\include\platform\ScopedLock.h \
   mbed-os\platform\include\platform\mbed_power_mgmt.h \
-  mbed-os\hal\include\hal\ticker_api.h
+  mbed-os\hal\include\hal\ticker_api.h \
+  mbed-os\platform\include\platform\mbed_error.h

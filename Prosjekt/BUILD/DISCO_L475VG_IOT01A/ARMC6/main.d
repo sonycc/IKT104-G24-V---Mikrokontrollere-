@@ -167,6 +167,8 @@ BUILD\DISCO_L475VG_IOT01A\ARMC6\main.o: main.cpp \
   mbed-os\targets\TARGET_STM\TARGET_STM32L4\STM32Cube_FW\STM32L4xx_HAL_Driver\stm32l4xx_ll_rtc.h \
   mbed-os\targets\TARGET_STM\TARGET_STM32L4\STM32Cube_FW\STM32L4xx_HAL_Driver\stm32l4xx_ll_pwr.h \
   mbed-os\targets\TARGET_STM\TARGET_STM32L4\STM32Cube_FW\STM32L4xx_HAL_Driver\stm32l4xx_ll_rcc.h \
+  mbed-os\targets\TARGET_STM\stm_i2c_api.h \
+  mbed-os\targets\TARGET_STM\TARGET_STM32L4\i2c_device.h \
   mbed-os\targets\TARGET_STM\us_ticker_defines.h \
   mbed-os\targets\TARGET_STM\TARGET_STM32L4\us_ticker_data.h \
   mbed-os\targets\TARGET_STM\lp_ticker_defines.h \
@@ -319,4 +321,11 @@ BUILD\DISCO_L475VG_IOT01A\ARMC6\main.o: main.cpp \
   mbed-os\platform\include\platform\ScopedRamExecutionLock.h \
   mbed-os\platform\include\platform\mbed_stats.h \
   mbed-os\platform\include\platform\Stream.h \
-  mbed-os\platform\include\platform\FileLike.h geolocation.h alarm.h
+  mbed-os\platform\include\platform\FileLike.h json.hpp \
+  DFRobot_RGBLCD1602.h HTS221\HTS221Sensor.h \
+  HTS221\X_NUCLEO_COMMON\DevI2C\DevI2C.h \
+  mbed-os\hal\include\hal\pinmap.h mbed-os\drivers\include\drivers\SPI.h \
+  HTS221\HTS221_driver.h HTS221\ST_INTERFACES\Sensors\HumiditySensor.h \
+  HTS221\ST_INTERFACES\Common\Component.h \
+  HTS221\ST_INTERFACES\Sensors\TempSensor.h geolocation.h clock.h \
+  newsfeed.h weather.h temphum.h
