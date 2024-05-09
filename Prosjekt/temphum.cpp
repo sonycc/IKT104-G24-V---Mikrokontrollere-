@@ -3,19 +3,16 @@
 #include "HTS221Sensor.h"
 #include <cstdio>
 
+
 #define WAIT_TIME_MS 1000
 
-void tempHum() {
+void tempHum(DFRobot_RGBLCD1602& lcd) {
 
-    I2C lcdI2C(D14, D15);
+
+    #include "HTS221Sensor.h"
     DevI2C i2c(PB_11, PB_10);
-
-
-    DFRobot_RGBLCD1602 lcd(&lcdI2C, RGB_ADDRESS_V10_7BIT);
-
     HTS221Sensor hts221(&i2c);
 
-    bool displayHumidity = false;
 
     lcd.init(); 
     lcd.display(); 
@@ -38,7 +35,7 @@ void tempHum() {
 
             lcd.clear();
 
-            lcd.printf("Temp: ");
+            lcd.printf("Temmmp: ");
 
             hts221.get_temperature(&temp);
 
