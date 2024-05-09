@@ -68,16 +68,16 @@ void incrementMinute(DFRobot_RGBLCD1602& lcd) {
 void snoozeAlarm(DFRobot_RGBLCD1602& lcd) {
     
     speaker = 0; 
-    Timeout.detach();
+    //Timeout.detach();
     autoMuteTimeout.detach();
-    Timeout.attach(&soundAlarm, 300s); 
+    //Timeout.attach(&soundAlarm, 300s); 
     lcd.setCursor(0,1);
     lcd.printf("Alarm (S) %02d:%02d", alarmHour, alarmMinute);
 }
 void soundAlarmSnooze(DFRobot_RGBLCD1602& lcd) {
     speaker.period(1.0 / 440);
     speaker = 0.5;
-    Timeout.attach(&muteAlarm, 600s); 
+    //Timeout.attach(&muteAlarm, 600s); 
     lcd.setCursor(0,1);
     lcd.printf("Alarm (A) %02d:%02d", alarmHour, alarmMinute);
 }
