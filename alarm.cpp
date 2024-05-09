@@ -63,7 +63,6 @@ void Alarm::updateDisplay() {
 }
 
 void Alarm::soundAlarm() {
-    // Code to start sound
     lcd.setCursor(0, 1);
     lcd.printf("Alarm active");
 }
@@ -73,7 +72,5 @@ void Alarm::stopAlarm() {
     snoozeActive = false;
     muteEndTime = 0;
     updateDisplay();
-    // Code to stop sound
 }
 
-// More methods and features as required...

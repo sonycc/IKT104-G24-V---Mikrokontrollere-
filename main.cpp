@@ -63,8 +63,15 @@ int main()
 {
     while (true) {
 
+        Alarm alarm(lcd);
 
-        tempHum(lcd);
+     alarm.setAlarmTime(7, 30);
+     alarm.toggleAlarmEnabled();
+     alarm.snooze();
+     alarm.mute();
+     alarm.checkAlarm();
+     alarm.updateDisplay();
+
 
         printf("Test\n");
         ThisThread::sleep_for(1s);
