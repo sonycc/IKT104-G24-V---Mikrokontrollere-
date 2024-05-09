@@ -6,7 +6,7 @@
 #include <string> 
 
 
-std::string getWeather(float latitude, float longditude);
+std::string getWeather(float latitude = 58.3405, float longditude = 8.59343);
 void displayWeather(DFRobot_RGBLCD1602& lcd, std::string weatherMessage);
 
 #endif
