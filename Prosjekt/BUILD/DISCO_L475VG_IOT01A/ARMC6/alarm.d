@@ -1,2 +1,0 @@
-BUILD\DISCO_L475VG_IOT01A\ARMC6\alarm.o: alarm.cpp \
-  BUILD\DISCO_L475VG_IOT01A\ARMC6\mbed_config.h
