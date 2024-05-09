@@ -68,7 +68,7 @@ int main()
 {
     while (true) {
 
-        tempHum(soundAlarm);
+        tempHum(lcd);
 
         printf("Test\n");
         ThisThread::sleep_for(1s);
