@@ -68,14 +68,15 @@ int main()
 {
     while (true) {
 
-        tempHum(lcd);
+        tempHum(soundAlarm);
 
-        IPGeolocation();
         printf("Test\n");
         ThisThread::sleep_for(1s);
 
 
     }
+
+
     /*
     setButton.rise(&setAlarm);
     incHourButton.rise(&incrementHour);
