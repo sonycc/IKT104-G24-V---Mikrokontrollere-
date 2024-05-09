@@ -1,5 +1,11 @@
-// geolocation.cpp
 
+/* 
+
+    * @file startup.cpp
+    * @author SondreKK
+
+ */
+ 
 #include <ctime>
 #include <iostream>
 #include "mbed.h"
