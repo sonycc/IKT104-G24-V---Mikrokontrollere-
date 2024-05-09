@@ -2,18 +2,17 @@
 #ifndef ALARM_H
 #define ALARM_H
 
-void clock_1();
-void soundAlarm();
-void checkAlarm();
-void setAlarm();
-void incrementHour();
-void incrementMinute();
-void soundAlarm();
-void muteAlarm();
-void snoozeAlarm();
-<<<<<<< HEAD
-void snoozeMute() 
-=======
+#include "DFRobot_RGBLCD1602.h"
 
->>>>>>> c3879bc87e8160e6a64917f68a2accc9be9b2d6f
+void clock_1();
+void soundAlarm(DFRobot_RGBLCD1602& lcd);
+void checkAlarm(DFRobot_RGBLCD1602& lcd);
+void setAlarm(DFRobot_RGBLCD1602& lcd);
+void incrementHour(DFRobot_RGBLCD1602& lcd);
+void incrementMinute(DFRobot_RGBLCD1602& lcd);
+void muteAlarm(DFRobot_RGBLCD1602& lcd);
+void snoozeAlarm(DFRobot_RGBLCD1602& lcd);
+void snoozeMute(DFRobot_RGBLCD1602& lcd);
+void soundAlarmSnooze(DFRobot_RGBLCD1602& lcd);
+
 #endif

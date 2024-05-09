@@ -1,9 +1,11 @@
-// geolocation.cpp
 
-#include <iostream>
+/* 
 
+    * @file startup.cpp
+    * @author SondreKK
+
+ */
 
 void startup(){
-    //http://ip-api.com/json/
-    printf("Doing startup\n");
+    //implementation
 }
