@@ -6,13 +6,12 @@
 #include <cstdio>
 #include "geolocation.h"
 #include "alarm.h"
-#include "main.cpp"
 
 
 #include "DFRobot_RGBLCD1602.h"
 //oppgave3
 
-
+/*
 void soundAlarm(DFRobot_RGBLCD1602& lcd) {
     
     speaker.period(1.0 / 440);
@@ -69,7 +68,7 @@ void snoozeAlarm(DFRobot_RGBLCD1602& lcd) {
     
     speaker = 0; 
     //Timeout.detach();
-    autoMuteTimeout.detach();
+    //autoMuteTimeout.detach();
     //Timeout.attach(&soundAlarm, 300s); 
     lcd.setCursor(0,1);
     lcd.printf("Alarm (S) %02d:%02d", alarmHour, alarmMinute);
@@ -92,8 +91,8 @@ void snoozeMute(DFRobot_RGBLCD1602& lcd) {
 //oppg6
 void muteAlarm(DFRobot_RGBLCD1602& lcd) {
     speaker = 0;
-    snoozeTimeout.detach();
-    autoMuteTimeout.detach();
+    //snoozeTimeout.detach();
+    //autoMuteTimeout.detach();
 
     lcd.setCursor(0,1);
     if (alarmSet) {
@@ -102,3 +101,5 @@ void muteAlarm(DFRobot_RGBLCD1602& lcd) {
         lcd.printf("                ");
     }
 }
+
+*/
