@@ -1,104 +1,79 @@
-/**
- * @file alarm.cpp
- * @author Arne August Dalene
- */
-#include "mbed.h"
-#include <cstdio>
-#include "geolocation.h"
 #include "alarm.h"
-#include "main.cpp"
+#include <ctime>
 
+Alarm::Alarm(DFRobot_RGBLCD1602 &display) : lcd(display), alarmEnabled(false), alarmActive(false), snoozeActive(false) {}
 
-#include "DFRobot_RGBLCD1602.h"
-//oppgave3
+void Alarm::setAlarmTime(int hour, int minute) {
+    struct tm t;
+    time_t now = time(NULL);
+    localtime_r(&now, &t);
+    t.tm_hour = hour;
+    t.tm_min = minute;
+    t.tm_sec = 0;
+    alarmTime = mktime(&t);
+    alarmEnabled = true;
+    updateDisplay();
+}
 
+void Alarm::toggleAlarmEnabled() {
+    alarmEnabled = !alarmEnabled;
+    updateDisplay();
+}
 
-void soundAlarm(DFRobot_RGBLCD1602& lcd) {
-    
-    speaker.period(1.0 / 440);
-    speaker = 0.5;  
+void Alarm::snooze() {
+    if (alarmActive) {
+        time_t now = time(NULL);
+        snoozeEndTime = now + 300; // 5 minutes snooze
+        snoozeActive = true;
+        stopAlarm();
+    }
+}
 
-    
-    ThisThread::sleep_for(600s);
-    speaker = 0;  
+void Alarm::mute() {
+    stopAlarm();
+}
+
+void Alarm::checkAlarm() {
+    time_t now = time(NULL);
+    if (alarmEnabled && now >= alarmTime && now < alarmTime + 600) { // 10 minutes active period
+        if (!snoozeActive || now >= snoozeEndTime) {
+            soundAlarm();
+            alarmActive = true;
+            snoozeActive = false;
+        }
+    } else {
+        stopAlarm();
+    }
+}
+
+void Alarm::updateDisplay() {
     lcd.clear();
-}
-
-void checkAlarm(DFRobot_RGBLCD1602& lcd) {
-
-    time_t seconds = time(NULL);
-    struct tm *timeInfo = localtime(&seconds);
-
-    
-    if (timeInfo->tm_hour == alarmHour && timeInfo->tm_min == alarmMinute) {
-        soundAlarm(lcd);
-        lcd.setCursor(0,1);
-        lcd.printf("Alarm (A) %02d:%02d", alarmHour, alarmMinute);
-    }
-}
-//oppgave4
-void setAlarm(DFRobot_RGBLCD1602& lcd) {
-    alarmSet = !alarmSet;
-    if (alarmSet) {
-
-        lcd.setCursor(0,1);
-        lcd.printf("Alarm      %02d:%02d", alarmHour, alarmMinute);
-    } else {
-        lcd.setCursor(0,1);
-        lcd.printf("                ");
+    char buffer[16];
+    if (alarmEnabled) {
+        strftime(buffer, sizeof(buffer), "%H:%M", localtime(&alarmTime));
+        lcd.setCursor(0, 1);
+        if (alarmActive) {
+            lcd.printf("Alarm (A) %s", buffer);
+        } else if (snoozeActive) {
+            lcd.printf("Alarm (S) %s", buffer);
+        } else {
+            lcd.printf("Alarm %s", buffer);
+        }
     }
 }
 
-void incrementHour(DFRobot_RGBLCD1602& lcd) {
-    alarmHour = (alarmHour + 1) % 24;
-    if (alarmSet) {
-        lcd.setCursor(0,1);
-        lcd.printf("Alarm      %02d:%02d", alarmHour, alarmMinute);
-    }
+void Alarm::soundAlarm() {
+    // Code to start sound
+    lcd.setCursor(0, 1);
+    lcd.printf("Alarm active");
 }
 
-void incrementMinute(DFRobot_RGBLCD1602& lcd) {
-    alarmMinute = (alarmMinute + 1) % 60;
-    if (alarmSet) {
-        lcd.setCursor(0,1);
-        lcd.printf("Alarm      %02d:%02d", alarmHour, alarmMinute);
-    }
-}
-//oppgave 5
-void snoozeAlarm(DFRobot_RGBLCD1602& lcd) {
-    
-    speaker = 0; 
-    Timeout.detach();
-    autoMuteTimeout.detach();
-    Timeout.attach(&soundAlarm, 300s); 
-    lcd.setCursor(0,1);
-    lcd.printf("Alarm (S) %02d:%02d", alarmHour, alarmMinute);
-}
-void soundAlarmSnooze(DFRobot_RGBLCD1602& lcd) {
-    speaker.period(1.0 / 440);
-    speaker = 0.5;
-    Timeout.attach(&muteAlarm, 600s); 
-    lcd.setCursor(0,1);
-    lcd.printf("Alarm (A) %02d:%02d", alarmHour, alarmMinute);
+void Alarm::stopAlarm() {
+    alarmActive = false;
+    snoozeActive = false;
+    muteEndTime = 0;
+    updateDisplay();
+    // Code to stop sound
 }
 
-void snoozeMute(DFRobot_RGBLCD1602& lcd) {
-    speaker = 0; 
-    lcd.setCursor(0,1);
-    lcd.printf("                ");
-}
-
-
-//oppg6
-void muteAlarm(DFRobot_RGBLCD1602& lcd) {
-    speaker = 0;
-    snoozeTimeout.detach();
-    autoMuteTimeout.detach();
-
-    lcd.setCursor(0,1);
-    if (alarmSet) {
-        lcd.printf("Alarm      %02d:%02d", alarmHour, alarmMinute);
-    } else {
-        lcd.printf("                ");
-    }
-}
+// More methods and features as required...

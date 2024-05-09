@@ -33,6 +33,7 @@ DevI2C i2c(PB_11, PB_10);
 HTS221Sensor hts221(&i2c);
 */
 
+
 #include "geolocation.h"
 #include "alarm.h"
 #include "clock.h"
@@ -41,8 +42,6 @@ HTS221Sensor hts221(&i2c);
 #include "temphum.h"
 
 
-//oppgave3
-
 InterruptIn setButton(PA_10);  
 InterruptIn incHourButton(PB_3);  
 InterruptIn incMinuteButton(PB_5);  
@@ -50,13 +49,9 @@ extern int alarmMinute;
 int alarmHour = 0;
 int alarmMinute = 0;
 bool alarmSet = false;
-Timeout snoozeTimeout;
-Timeout autoMuteTimeout;
 PwmOut speaker(D9);
 
-Ticker alarmTicker;
 
-#define WAIT_TIME_MS 500ms
 
 
 
