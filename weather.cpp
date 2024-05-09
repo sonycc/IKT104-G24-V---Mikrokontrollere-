@@ -2,9 +2,15 @@
 
 #include <iostream>
 
+#include "DFRobot_RGBLCD1602.h"
+#include <string> 
 
-void weather(){
-    //http://ip-api.com/json/
-    printf("got Weather\n");
+
+std::string getWeather(float latitude, float longditude){
+
+}
+
+void displayWeather(DFRobot_RGBLCD1602& lcd, std::string weatherMessage){
+
 }
 
