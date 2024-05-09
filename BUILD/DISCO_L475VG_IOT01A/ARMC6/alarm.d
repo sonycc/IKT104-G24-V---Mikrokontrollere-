@@ -322,7 +322,7 @@ BUILD\DISCO_L475VG_IOT01A\ARMC6\alarm.o: alarm.cpp \
   mbed-os\platform\include\platform\mbed_stats.h \
   mbed-os\platform\include\platform\Stream.h \
   mbed-os\platform\include\platform\FileLike.h geolocation.h alarm.h \
-  main.cpp json.hpp DFRobot_RGBLCD1602.h clock.h newsfeed.h weather.h \
+  DFRobot_RGBLCD1602.h main.cpp json.hpp clock.h newsfeed.h weather.h \
   temphum.h HTS221\HTS221Sensor.h HTS221\X_NUCLEO_COMMON\DevI2C\DevI2C.h \
   mbed-os\hal\include\hal\pinmap.h mbed-os\drivers\include\drivers\SPI.h \
   HTS221\HTS221_driver.h HTS221\ST_INTERFACES\Sensors\HumiditySensor.h \

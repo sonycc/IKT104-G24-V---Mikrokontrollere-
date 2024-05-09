@@ -68,6 +68,7 @@ int main()
 {
     while (true) {
 
+
         tempHum(lcd);
 
         printf("Test\n");
