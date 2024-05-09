@@ -12,8 +12,6 @@
 #include "DFRobot_RGBLCD1602.h"
 //oppgave3
 
-
-
 void soundAlarm(DFRobot_RGBLCD1602& lcd) {
     
     speaker.period(1.0 / 440);
@@ -66,11 +64,27 @@ void incrementMinute(DFRobot_RGBLCD1602& lcd) {
         lcd.printf("Alarm      %02d:%02d", alarmHour, alarmMinute);
     }
 }
-//oppgave 5
+
 
 
 AlarmManager::AlarmManager() 
 : snooze_duration(300), mute_duration(600), alarm_time(0), snoozed_until(0), mute_alarm_time(0) {
+
+void snoozeAlarm(DFRobot_RGBLCD1602& lcd) {
+    
+    speaker = 0; 
+    //Timeout.detach();
+    //autoMuteTimeout.detach();
+    //Timeout.attach(&soundAlarm, 300s); 
+    lcd.setCursor(0,1);
+    lcd.printf("Alarm (S) %02d:%02d", alarmHour, alarmMinute);
+}
+void soundAlarmSnooze(DFRobot_RGBLCD1602& lcd) {
+    speaker.period(1.0 / 440);
+    speaker = 0.5;
+    //Timeout.attach(&muteAlarm, 600s); 
+    lcd.setCursor(0,1);
+    lcd.printf("Alarm (A) %02d:%02d", alarmHour, alarmMinute);
 }
 
 void AlarmManager::setAlarm(time_t atime) {
@@ -117,8 +131,8 @@ std::string AlarmManager::formatTime(time_t time) {
 //oppg6
 void muteAlarm(DFRobot_RGBLCD1602& lcd) {
     speaker = 0;
-    snoozeTimeout.detach();
-    autoMuteTimeout.detach();
+    //snoozeTimeout.detach();
+    //autoMuteTimeout.detach();
 
     lcd.setCursor(0,1);
     if (alarmSet) {

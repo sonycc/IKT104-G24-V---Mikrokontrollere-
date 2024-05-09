@@ -1,5 +1,7 @@
 BUILD
+BUILD/
 .mbed
+.idea
 mbed-os
 HTS221
 HTS221/X_NUCLEO_COMMON

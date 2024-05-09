@@ -2,6 +2,6 @@
 #ifndef CLOCK_H
 #define CLOCK_H
 
-void tick();
+void clock();
 
 #endif
