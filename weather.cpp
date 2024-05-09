@@ -13,4 +13,3 @@ std::string getWeather(float latitude, float longditude){
 void displayWeather(DFRobot_RGBLCD1602& lcd, std::string weatherMessage){
 
 }
-
