@@ -19,9 +19,9 @@ void soundAlarm(DFRobot_RGBLCD1602& lcd) {
     speaker = 0.5;  
 
     
-    ThisThread::sleep_for(600000); 
+    ThisThread::sleep_for(600s); 
     speaker = 0;  
-    lcd.clear()
+    lcd.clear();
 }
 
 void checkAlarm(DFRobot_RGBLCD1602& lcd) {
@@ -31,7 +31,7 @@ void checkAlarm(DFRobot_RGBLCD1602& lcd) {
 
     
     if (timeInfo->tm_hour == alarmHour && timeInfo->tm_min == alarmMinute) {
-        soundAlarm();
+        soundAlarm(lcd);
         lcd.setCursor(0,1);
         lcd.printf("Alarm (A) %02d:%02d", alarmHour, alarmMinute);
     }
@@ -70,14 +70,14 @@ void snoozeAlarm(DFRobot_RGBLCD1602& lcd) {
     speaker = 0; 
     snoozeTimeout.detach();
     autoMuteTimeout.detach();
-    snoozeTimeout.attach(&soundAlarm, 300); 
+    snoozeTimeout.attach(&soundAlarm, 300s); 
     lcd.setCursor(0,1);
     lcd.printf("Alarm (S) %02d:%02d", alarmHour, alarmMinute);
 }
 void soundAlarmSnooze(DFRobot_RGBLCD1602& lcd) {
     speaker.period(1.0 / 440);
     speaker = 0.5;
-    autoMuteTimeout.attach(&muteAlarm, 600); 
+    autoMuteTimeout.attach(&muteAlarm, 600s); 
     lcd.setCursor(0,1);
     lcd.printf("Alarm (A) %02d:%02d", alarmHour, alarmMinute);
 }
