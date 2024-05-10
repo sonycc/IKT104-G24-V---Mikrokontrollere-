@@ -2,8 +2,10 @@
 #ifndef GEOLOCATION_H
 #define GEOLOCATION_H
 
+#include "json.hpp"
+
 void IPGeolocation();
 
-void GetInitialInformation();
+nlohmann::json GetInitialInformation();
 
 #endif

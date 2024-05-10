@@ -15,7 +15,7 @@ void IPGeolocation(){
 }
 
 
-void GetInitialInformation(){
+json GetInitialInformation(){
 
 
     // Get pointer to default network interface
@@ -73,7 +73,7 @@ void GetInitialInformation(){
             continue;
         }
 
-        const char host[] = "www.mocky.io";
+        const char host[] = "www.ip-api.com";
         result = network->gethostbyname(host, &address);
 
         if (result != NSAPI_ERROR_OK) {
@@ -98,8 +98,8 @@ void GetInitialInformation(){
         printf("Successfully connected to server %s\n", host);
 
         // Create HTTP request
-        const char http_request[] = "GET /v3/8dc9d952-8937-4eec-978b-40bc0a5daba1 HTTP/1.1\r\n"
-                                    "Host: www.mocky.io\r\n"
+        const char http_request[] = "GET /json HTTP/1.1\r\n"
+                                    "Host: www.ip-api.com\r\n"
                                     "Connection: close\r\n"
                                     "\r\n";
 
@@ -183,6 +183,24 @@ void GetInitialInformation(){
         // so make sure we have a null-terminated string
         http_response[received_bytes] = '\0';
         printf("\nThe complete HTTP GET response:\n%s\n", http_response);
+
+
+            // Find the position where the JSON content starts
+    char* json_start = strstr(http_response, "{");
+    if (json_start == nullptr) {
+        printf("JSON content not found in the HTTP response\n");
+        return json();
+    }
+
+    // Parse JSON content
     
-    } while (false);
+        json jsonData = json::parse(json_start);
+
+
+        return jsonData;
+    
+    } while (true);
+
+    //need this because IDE
+    return json();
 }

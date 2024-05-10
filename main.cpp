@@ -26,12 +26,7 @@ using json = nlohmann::json;
 I2C lcdI2C(D14, D15); 
 DFRobot_RGBLCD1602 lcd(&lcdI2C);
 
-//Humidity and Temperature
-/*
-#include "HTS221Sensor.h"
-DevI2C i2c(PB_11, PB_10);
-HTS221Sensor hts221(&i2c);
-*/
+
 
 
 #include "geolocation.h"
@@ -51,6 +46,9 @@ int alarmMinute = 0;
 bool alarmSet = false;
 PwmOut speaker(D9);
 
+float latitude;
+float longditude;
+
 
 
 
@@ -61,23 +59,22 @@ PwmOut speaker(D9);
 
 int main()
 {
-    while (true) {
+    do {
 
-        Alarm alarm(lcd);
 
-     alarm.setAlarmTime(7, 30);
-     alarm.toggleAlarmEnabled();
-     alarm.snooze();
-     alarm.mute();
-     alarm.checkAlarm();
-     alarm.updateDisplay();
+        json jsonData = GetInitialInformation();
+
+        // set lat and logn from Geolocation
+        latitude = jsonData["lat"];
+        longditude = jsonData["long"];
+        
 
 
         printf("Test\n");
         ThisThread::sleep_for(1s);
 
 
-    }
+    } while(false);
 
 
     /*
