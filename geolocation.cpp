@@ -7,12 +7,7 @@
 
 using json = nlohmann::json;
 
-#define WAIT_TIME_MS 500ms
-#define DISCO_BLUE_BUTTON PC_13
 
-static bool make_a_http_request = false;
-
-static void blue_button_interrupt_cb() { make_a_http_request = true; }
 
 void IPGeolocation(){
     //http://ip-api.com/json/
@@ -34,8 +29,9 @@ void GetInitialInformation(){
         printf("Failed to get default network interface\n");
         }
 
-        ThisThread::sleep_for(1000ms);
+        ThisThread::sleep_for(1s);
     } while (network == nullptr);
+
 
     nsapi_size_or_error_t result;
 
@@ -46,6 +42,7 @@ void GetInitialInformation(){
         if (result != NSAPI_ERROR_OK) {
         printf("Failed to connect to network: %d\n", result);
         }
+        ThisThread::sleep_for(1s);
     } while (result != NSAPI_ERROR_OK);
 
     SocketAddress address;
@@ -61,14 +58,7 @@ void GetInitialInformation(){
 
     printf("Connected to WLAN and got IP address %s\n", address.get_ip_address());
 
-    while (true) {
-        ThisThread::sleep_for(WAIT_TIME_MS);
-
-        if (!make_a_http_request) {
-        continue;
-        }
-
-        make_a_http_request = false;
+    do {
 
         TCPSocket socket;
 
@@ -79,16 +69,16 @@ void GetInitialInformation(){
         result = socket.open(network);
 
         if (result != NSAPI_ERROR_OK) {
-        printf("Failed to open TCPSocket: %d\n", result);
-        continue;
+            printf("Failed to open TCPSocket: %d\n", result);
+            continue;
         }
 
         const char host[] = "www.mocky.io";
         result = network->gethostbyname(host, &address);
 
         if (result != NSAPI_ERROR_OK) {
-        printf("Failed to get IP address of host %s: %d\n", host, result);
-        continue;
+            printf("Failed to get IP address of host %s: %d\n", host, result);
+            continue;
         }
 
         printf("IP address of server %s is %s\n", host, address.get_ip_address());
@@ -101,8 +91,8 @@ void GetInitialInformation(){
 
         // Check result
         if (result != NSAPI_ERROR_OK) {
-        printf("Failed to connect to server at %s: %d\n", host, result);
-        continue;
+            printf("Failed to connect to server at %s: %d\n", host, result);
+            continue;
         }
 
         printf("Successfully connected to server %s\n", host);
@@ -122,23 +112,23 @@ void GetInitialInformation(){
 
         // Loop as long as there are more data to send
         while (bytes_to_send) {
-        // Try to send the remaining data.
-        // send() returns how many bytes were actually sent
-        sent_bytes = socket.send(http_request + sent_bytes, bytes_to_send);
+            // Try to send the remaining data.
+            // send() returns how many bytes were actually sent
+            sent_bytes = socket.send(http_request + sent_bytes, bytes_to_send);
 
-        if (sent_bytes < 0) {
-            // Negative return values from send() are errors
-            break;
-        } else {
-            printf("Sent %d bytes\n", sent_bytes);
+            if (sent_bytes < 0) {
+                // Negative return values from send() are errors
+                break;
+            } else {
+                printf("Sent %d bytes\n", sent_bytes);
+            }
+
+            bytes_to_send -= sent_bytes;
         }
 
-        bytes_to_send -= sent_bytes;
-        }
-
         if (sent_bytes < 0) {
-        printf("Failed to send HTTP request: %d\n", sent_bytes);
-        continue;
+            printf("Failed to send HTTP request: %d\n", sent_bytes);
+            continue;
         }
 
         printf("Complete message sent\n");
@@ -161,29 +151,29 @@ void GetInitialInformation(){
         // Loop as long as there are more data to read,
         // we might not read all in one call to recv()
         while (remaining_bytes > 0) {
-        nsapi_size_or_error_t result =
-            socket.recv(http_response + received_bytes, remaining_bytes);
+            nsapi_size_or_error_t result =
+                socket.recv(http_response + received_bytes, remaining_bytes);
 
-        // Negative return values from recv() are errors
-        if (result < 0) {
-            received_bytes = result;
-            break;
-        } else {
-            printf("Received %d bytes\n", result);
-        }
+            // Negative return values from recv() are errors
+            if (result < 0) {
+                received_bytes = result;
+                break;
+            } else {
+                printf("Received %d bytes\n", result);
+            }
 
-        // If the result is 0 there are no more bytes to read
-        if (result == 0) {
-            break;
-        }
+            // If the result is 0 there are no more bytes to read
+            if (result == 0) {
+                break;
+            }
 
-        received_bytes += result;
-        remaining_bytes -= result;
+            received_bytes += result;
+            remaining_bytes -= result;
         }
 
         if (received_bytes < 0) {
-        printf("Failed to read the HTTP response: %d\n", received_bytes);
-        continue;
+            printf("Failed to read the HTTP response: %d\n", received_bytes);
+            continue;
         }
 
         printf("\nReceived %d bytes with HTTP status code: %.*s\n", received_bytes,
@@ -194,5 +184,5 @@ void GetInitialInformation(){
         http_response[received_bytes] = '\0';
         printf("\nThe complete HTTP GET response:\n%s\n", http_response);
     
-    }
+    } while (false);
 }
