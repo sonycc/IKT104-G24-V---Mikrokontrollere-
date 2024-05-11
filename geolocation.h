@@ -4,7 +4,6 @@
 
 #include "json.hpp"
 
-void IPGeolocation();
 
 nlohmann::json GetInitialInformation();
 

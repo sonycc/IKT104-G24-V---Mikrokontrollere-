@@ -8,13 +8,6 @@
 using json = nlohmann::json;
 
 
-
-void IPGeolocation(){
-    //http://ip-api.com/json/
-    printf("got IP\n");
-}
-
-
 json GetInitialInformation(){
 
 
