@@ -42,15 +42,12 @@ InterruptIn incHourButton(PB_3);
 InterruptIn incMinuteButton(PB_5);  
 extern int alarmHour;
 extern int alarmMinute;
-<<<<<<< HEAD
 extern bool alarmSet;
-=======
 int alarmHour = 0;
 int alarmMinute = 0;
 bool alarmSet = false;
 
 
->>>>>>> 15cf45da9e7f1bf2e09afbfc9b7192e8abee1dd8
 PwmOut speaker(D9);
 
 */
@@ -75,13 +72,7 @@ int main()
         lcd.display();
         lcd.printf("test");
 
-<<<<<<< HEAD
-
-    
-        
-=======
         int test = 3;
->>>>>>> 15cf45da9e7f1bf2e09afbfc9b7192e8abee1dd8
 
 
         //test ingenting
