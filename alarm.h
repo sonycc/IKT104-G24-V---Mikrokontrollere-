@@ -4,27 +4,30 @@
 #include "mbed.h"
 #include "DFRobot_RGBLCD1602.h"
 
-class Alarm {
+class AlarmClock {
 public:
-    Alarm(DFRobot_RGBLCD1602 &display);
-    void setAlarmTime(int hour, int minute);
-    void toggleAlarmEnabled();
-    void snooze();
-    void mute();
-    void checkAlarm();
-    void updateDisplay();
+    AlarmClock(PinName setBtn, PinName incHrBtn, PinName incMinBtn, PinName speakerPin, DFRobot_RGBLCD1602& lcd);
+    void start();
 
 private:
-    DFRobot_RGBLCD1602& lcd;
-    bool alarmEnabled;
-    bool alarmActive;
-    bool snoozeActive;
-    time_t alarmTime;
-    time_t snoozeEndTime;
-    time_t muteEndTime;
+    void updateDisplay();
+    void setAlarm();
+    void incrementHour();
+    void incrementMinute();
+    void checkAlarm();
 
-    void soundAlarm();
-    void stopAlarm();
+    InterruptIn setButton;
+    InterruptIn incHourButton;
+    InterruptIn incMinuteButton;
+    PwmOut speaker;
+    DFRobot_RGBLCD1602& lcd;
+
+    int alarmHour;
+    int alarmMinute;
+    bool alarmSet;
+
+    time_t currentTime;
+    tm *localTime;
 };
 
-#endif
+#endif // ALARM_H

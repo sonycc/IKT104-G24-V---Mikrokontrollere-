@@ -1,76 +1,66 @@
 #include "alarm.h"
-#include <ctime>
 
-Alarm::Alarm(DFRobot_RGBLCD1602 &display) : lcd(display), alarmEnabled(false), alarmActive(false), snoozeActive(false) {}
+AlarmClock::AlarmClock(PinName setBtn, PinName incHrBtn, PinName incMinBtn, PinName speakerPin, DFRobot_RGBLCD1602& lcd) 
+    : setButton(setBtn), incHourButton(incHrBtn), incMinuteButton(incMinBtn), speaker(speakerPin), lcd(lcd) {
+    alarmHour = 0;
+    alarmMinute = 0;
+    alarmSet = false;
 
-void Alarm::setAlarmTime(int hour, int minute) {
-    struct tm t;
-    time_t now = time(NULL);
-    localtime_r(&now, &t);
-    t.tm_hour = hour;
-    t.tm_min = minute;
-    t.tm_sec = 0;
-    alarmTime = mktime(&t);
-    alarmEnabled = true;
-    updateDisplay();
+    setButton.fall(callback(this, &AlarmClock::setAlarm));
+    incHourButton.fall(callback(this, &AlarmClock::incrementHour));
+    incMinuteButton.fall(callback(this, &AlarmClock::incrementMinute));
 }
 
-void Alarm::toggleAlarmEnabled() {
-    alarmEnabled = !alarmEnabled;
-    updateDisplay();
-}
-
-void Alarm::snooze() {
-    if (alarmActive) {
-        time_t now = time(NULL);
-        snoozeEndTime = now + 300; // 5 minutes snooze
-        snoozeActive = true;
-        stopAlarm();
+void AlarmClock::start() {
+    while (true) {
+        currentTime = time(NULL);
+        localTime = localtime(&currentTime);
+        updateDisplay();
+        checkAlarm();
+        ThisThread::sleep_for(1s);
     }
 }
 
-void Alarm::mute() {
-    stopAlarm();
-}
-
-void Alarm::checkAlarm() {
-    time_t now = time(NULL);
-    if (alarmEnabled && now >= alarmTime && now < alarmTime + 600) { // 10 minutes active period
-        if (!snoozeActive || now >= snoozeEndTime) {
-            soundAlarm();
-            alarmActive = true;
-            snoozeActive = false;
-        }
-    } else {
-        stopAlarm();
-    }
-}
-
-void Alarm::updateDisplay() {
+void AlarmClock::updateDisplay() {
     lcd.clear();
-    char buffer[16];
-    if (alarmEnabled) {
-        strftime(buffer, sizeof(buffer), "%H:%M", localtime(&alarmTime));
+    lcd.setCursor(0, 0);
+    lcd.printf("Time: %02d:%02d:%02d", localTime->tm_hour, localTime->tm_min, localTime->tm_sec);
+
+    if (alarmSet) {
         lcd.setCursor(0, 1);
-        if (alarmActive) {
-            lcd.printf("Alarm (A) %s", buffer);
-        } else if (snoozeActive) {
-            lcd.printf("Alarm (S) %s", buffer);
-        } else {
-            lcd.printf("Alarm %s", buffer);
-        }
+        lcd.printf("Alarm %02d:%02d", alarmHour, alarmMinute);
     }
 }
 
-void Alarm::soundAlarm() {
-    lcd.setCursor(0, 1);
-    lcd.printf("Alarm active");
+void AlarmClock::setAlarm() {
+    alarmSet = !alarmSet;
+    if (alarmSet) {
+        printf("Alarm set for %02d:%02d\n", alarmHour, alarmMinute);
+    } else {
+        printf("Alarm disabled\n");
+        speaker = 0.0;
+    }
 }
 
-void Alarm::stopAlarm() {
-    alarmActive = false;
-    snoozeActive = false;
-    muteEndTime = 0;
+void AlarmClock::incrementHour() {
+    if (++alarmHour == 24) {
+        alarmHour = 0;
+    }
     updateDisplay();
 }
 
+void AlarmClock::incrementMinute() {
+    if (++alarmMinute == 60) {
+        alarmMinute = 0;
+    }
+    updateDisplay();
+}
+
+void AlarmClock::checkAlarm() {
+    if (alarmSet && localTime->tm_hour == alarmHour && localTime->tm_min == alarmMinute && localTime->tm_sec == 0) {
+        speaker.period(1.0 / 1000.0); // 1 kHz frequency
+        speaker = 0.5; // 50% duty cycle - square wave
+    } else {
+        speaker = 0.0;
+    }
+}
