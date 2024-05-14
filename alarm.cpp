@@ -1,5 +1,92 @@
 #include "alarm.h"
 
+// Define the buttons
+extern InterruptIn setButton;
+extern InterruptIn incHourButton;
+extern InterruptIn incMinuteButton;
+
+// Define the speaker output
+extern PwmOut speaker;
+
+// Define global variables
+int alarmHour = 0;
+int alarmMinute = 0;
+bool alarmSet = false;
+
+void setupButtons() {
+    // Attach button interrupts
+    setButton.rise(&setAlarmTime);
+    incHourButton.rise(&incrementHours);
+    incMinuteButton.rise(&incrementMinutes);
+}
+
+void setAlarmTime() {
+    // Toggle alarm set state
+    alarmSet = !alarmSet;
+    if (alarmSet) {
+        printf("Alarm set for %02d:%02d\n", alarmHour, alarmMinute);
+    } else {
+        printf("Alarm disabled\n");
+    }
+}
+
+void incrementHours() {
+    alarmHour = (alarmHour + 1) % 24; // Increment hours and wrap around at 24
+    printf("Alarm hours set to: %d\n", alarmHour);
+}
+
+void incrementMinutes() {
+    alarmMinute = (alarmMinute + 1) % 60; // Increment minutes and wrap around at 60
+    printf("Alarm minutes set to: %d\n", alarmMinute);
+}
+
+void soundAlarm() {
+    // Set the frequency and duty cycle for the piezo speaker
+    speaker.period(1.0 / 1000.0); // 1000 Hz frequency
+    speaker.write(0.5); // 50% duty cycle
+
+    // Keep the alarm sounding for 1 second
+    ThisThread::sleep_for(1s);
+
+    // Turn off the piezo speaker
+    speaker.write(0.0);
+}
+
+void checkAndSoundAlarm() {
+    // Get the current time
+    time_t rawtime;
+    struct tm * timeinfo;
+    time(&rawtime);
+    timeinfo = localtime(&rawtime);
+
+    int currentHour = timeinfo->tm_hour;
+    int currentMinute = timeinfo->tm_min;
+
+    // Check if the current time matches the alarm time
+    if (alarmSet && currentHour == alarmHour && currentMinute == alarmMinute) {
+        // Sound the alarm
+        soundAlarm();
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*
 AlarmClock::AlarmClock(PinName setBtn, PinName incHrBtn, PinName incMinBtn, PinName speakerPin, DFRobot_RGBLCD1602& lcd) 
     : setButton(setBtn), incHourButton(incHrBtn), incMinuteButton(incMinBtn), speaker(speakerPin), lcd(lcd) {
     alarmHour = 0;
@@ -64,3 +151,4 @@ void AlarmClock::checkAlarm() {
         speaker = 0.0;
     }
 }
+*/

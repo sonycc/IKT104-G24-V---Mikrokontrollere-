@@ -40,10 +40,9 @@ DFRobot_RGBLCD1602 lcd(&lcdI2C);
 InterruptIn setButton(PA_10);  
 InterruptIn incHourButton(PB_3);  
 InterruptIn incMinuteButton(PB_5);  
+extern int alarmHour;
 extern int alarmMinute;
-int alarmHour = 0;
-int alarmMinute = 0;
-bool alarmSet = false;
+extern bool alarmSet;
 PwmOut speaker(D9);
 
 float latitude;
@@ -73,8 +72,7 @@ int main()
         lcd.printf("test");
 
 
-        Alarm alarm(lcd);
-        alarm.setAlarmTime(4, 10);
+    
         
 
 
