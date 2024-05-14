@@ -3,6 +3,7 @@
 #include "mbed.h"
 #include <iostream>
 #include <cstdio>
+#include <ostream>
 #include "json.hpp"
 
 using json = nlohmann::json;
@@ -190,6 +191,38 @@ json GetInitialInformation(){
         json jsonData = json::parse(json_start);
 
 
+        /*
+        // Find the "Date: " substring in the HTTP response
+        const char* date_start = strstr(http_response, "Date: ");
+        if (date_start == nullptr) {
+            // "Date: " not found in the response
+            return json(); // You can handle this error as per your requirement
+        }
+
+        // Move the pointer to the start of the date string
+        date_start += 6; // Length of "Date: "
+
+        // Find the newline character after the date string
+        const char* newline_char = strchr(date_start, '\n');
+        if (newline_char == nullptr) {
+            // Newline character not found
+            return json(); // You can handle this error as per your requirement
+        }
+
+        // Calculate the length of the date string
+        size_t date_length = newline_char - date_start;
+
+        // Allocate memory for the date string
+        char* date_string = new char[date_length + 1];
+
+        // Copy the date string
+        strncpy(date_string, date_start, date_length);
+        date_string[date_length] = '\0'; // Null-terminate the string
+
+        
+        jsonData["DATE"] = date_string;
+
+        */
         return jsonData;
     
     } while (true);
