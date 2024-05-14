@@ -191,7 +191,7 @@ json GetInitialInformation(){
         json jsonData = json::parse(json_start);
 
 
-        /*
+        
         // Find the "Date: " substring in the HTTP response
         const char* date_start = strstr(http_response, "Date: ");
         if (date_start == nullptr) {
@@ -222,7 +222,7 @@ json GetInitialInformation(){
         
         jsonData["DATE"] = date_string;
 
-        */
+        
         return jsonData;
     
     } while (true);

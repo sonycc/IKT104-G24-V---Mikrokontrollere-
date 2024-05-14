@@ -91,9 +91,10 @@ json GetEntireNewsFeed(){
         printf("Successfully connected to server %s\n", host);
 
         // Create HTTP request
-        const char http_request[] = "GET /v2/everything?q=world&from=2024-04-14&sortBy=publishedAt&apiKey=5dba11ecd00f46e4b4a7f193b64d1d93 HTTP/1.1\r\n"
-                                    "Host: www.newsapi.org\r\n"
+        const char http_request[] = "GET /v2/everything?q=world&from=2024-04-13&sortBy=publishedAt&apiKey=5dba11ecd00f46e4b4a7f193b64d1d93 HTTP/1.1\r\n"
+                                    "Host: newsapi.org\r\n"
                                     "Connection: close\r\n"
+                                    "headers: {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.45 Safari/537.36'}\r\n"
                                     "\r\n";
 
         // The request might not be fully sent in one go,

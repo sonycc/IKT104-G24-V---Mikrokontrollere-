@@ -70,7 +70,7 @@ int main()
         lcd.display();
         lcd.printf("test");
 
-        int test = 2;
+        int test = 3;
 
 
         //test ingenting
@@ -80,29 +80,28 @@ int main()
 
         //test sondre
         if (test == 1){
-        
-        json jsonData = GetInitialInformation();
-
-        jsonData.is_number_unsigned();
-
-        //set lat and logn from Geolocation
-        latitude = jsonData["lat"];
-        longditude = jsonData["long"];
+            json jsonData = GetInitialInformation();
 
 
-        cout << jsonData["DATE"] << endl;
+            //set lat and logn from Geolocation
+            cout << jsonData.dump() << endl;
+            //latitude = jsonData["lat"].get(int);
+            //longditude = jsonData["long"];
+
+
+            cout << jsonData["DATE"] << endl;
         }
 
         //test arne
         if (test == 2){
-        AlarmClock alarm(PD_3, PD_2, PD_1, PA_5, lcd);
+            AlarmClock myClock(PD_3, PD_2, PD_1, PA_5, lcd);
 
-        alarm.start();    
+            myClock.start();    
         }
 
         //test knut
         if (test == 3){
-        json jsonData = GetEntireNewsFeed();
+            json jsonData = GetEntireNewsFeed();
 
         }
 
@@ -120,7 +119,7 @@ int main()
 
 
 
-        printf("Test\n");
+        //printf("Test\n");
         ThisThread::sleep_for(1s);
 
 
