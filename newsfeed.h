@@ -1,9 +1,9 @@
-// geolocation.h
 #ifndef NEWSFEED_H
 #define NEWSFEED_H
 
-void getFeed();
+#include "json.hpp"
+using json = nlohmann::json;
 
-void postFeed();
+json GetEntireNewsFeed();
 
-#endif
+#endif // NEWSFEED_H
