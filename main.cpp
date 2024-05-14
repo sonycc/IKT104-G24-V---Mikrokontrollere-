@@ -36,14 +36,25 @@ DFRobot_RGBLCD1602 lcd(&lcdI2C);
 #include "weather.h"
 #include "temphum.h"
 
-
+/*
 InterruptIn setButton(PA_10);  
 InterruptIn incHourButton(PB_3);  
 InterruptIn incMinuteButton(PB_5);  
 extern int alarmHour;
 extern int alarmMinute;
+<<<<<<< HEAD
 extern bool alarmSet;
+=======
+int alarmHour = 0;
+int alarmMinute = 0;
+bool alarmSet = false;
+
+
+>>>>>>> 15cf45da9e7f1bf2e09afbfc9b7192e8abee1dd8
 PwmOut speaker(D9);
+
+*/
+
 
 float latitude;
 float longditude;
@@ -60,23 +71,66 @@ int main()
 {
     do {
 
-        
-        json jsonData = GetInitialInformation();
-
-        // set lat and logn from Geolocation
-        latitude = jsonData["lat"];
-        longditude = jsonData["long"];
-
         lcd.init();
         lcd.display();
         lcd.printf("test");
 
+<<<<<<< HEAD
 
     
         
+=======
+        int test = 3;
+>>>>>>> 15cf45da9e7f1bf2e09afbfc9b7192e8abee1dd8
 
 
-        printf("Test\n");
+        //test ingenting
+        if (test == 0){
+            return 0;
+        }
+
+        //test sondre
+        if (test == 1){
+            json jsonData = GetInitialInformation();
+
+
+            //set lat and logn from Geolocation
+            cout << jsonData.dump() << endl;
+            //latitude = jsonData["lat"].get(int);
+            //longditude = jsonData["long"];
+
+
+            cout << jsonData["DATE"] << endl;
+        }
+
+        //test arne
+        if (test == 2){
+            AlarmClock myClock(PD_3, PD_2, PD_1, PA_5, lcd);
+
+            myClock.start();    
+        }
+
+        //test knut
+        if (test == 3){
+            json jsonData = GetEntireNewsFeed();
+
+        }
+
+        //test henrik
+        if (test == 4){
+
+        }
+
+        //test martin
+        if (test == 5){
+
+        }
+
+
+
+
+
+        //printf("Test\n");
         ThisThread::sleep_for(1s);
 
 
