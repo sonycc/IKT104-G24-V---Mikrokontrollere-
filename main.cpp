@@ -36,21 +36,17 @@ DFRobot_RGBLCD1602 lcd(&lcdI2C);
 #include "weather.h"
 #include "temphum.h"
 
-/*
+
 InterruptIn setButton(PA_10);  
 InterruptIn incHourButton(PB_3);  
 InterruptIn incMinuteButton(PB_5);  
 extern int alarmHour;
 extern int alarmMinute;
 extern bool alarmSet;
-int alarmHour = 0;
-int alarmMinute = 0;
-bool alarmSet = false;
-
 
 PwmOut speaker(D9);
 
-*/
+
 
 
 float latitude;
@@ -72,7 +68,7 @@ int main()
         lcd.display();
         lcd.printf("test");
 
-        int test = 3;
+        int test = 2;
 
 
         //test ingenting
@@ -96,9 +92,10 @@ int main()
 
         //test arne
         if (test == 2){
-            AlarmClock myClock(PD_3, PD_2, PD_1, PA_5, lcd);
+           // AlarmClock myClock(PD_3, PD_2, PD_1, PA_5, lcd);
+           checkAndSoundAlarm();
 
-            myClock.start();    
+            //myClock.start();    
         }
 
         //test knut

@@ -53,7 +53,7 @@ void soundAlarm() {
 }
 
 void checkAndSoundAlarm() {
-    // Get the current time
+    // Get the current time (this is just a placeholder, replace with actual time fetching)
     time_t rawtime;
     struct tm * timeinfo;
     time(&rawtime);
