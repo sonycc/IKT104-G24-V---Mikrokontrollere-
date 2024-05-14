@@ -61,12 +61,20 @@ int main()
 {
     do {
 
-
+        
         json jsonData = GetInitialInformation();
 
         // set lat and logn from Geolocation
         latitude = jsonData["lat"];
         longditude = jsonData["long"];
+
+        lcd.init();
+        lcd.display();
+        lcd.printf("test");
+
+
+        Alarm alarm(lcd);
+        alarm.setAlarmTime(4, 10);
         
 
 
