@@ -13,17 +13,19 @@ public:
     void snoozeAlarm();
     void muteAlarm();
     void updateDisplay();
+    void checkAlarm();
+    void handleButtonPresses();
+
+    volatile bool buttonUP;
+    volatile bool buttonDOWN;
+    volatile bool buttonLEFT;
+    volatile bool buttonRIGHT;
 
 private:
     void soundAlarm();
-    void checkAlarm();
-    void upButtonHandler();
-    void downButtonHandler();
-    void rightButtonHandler();
-    void leftButtonHandler();
 
     PwmOut *speaker;
-    DFRobot_RGBLCD1602 &lcd;  // Add a reference to the LCD object
+    DFRobot_RGBLCD1602 &lcd;
     Thread thread;
     EventQueue queue;
 
@@ -40,12 +42,6 @@ private:
         SET_MINUTE,
         ENABLE_DISABLE
     } state;
-
-    // Button definitions
-    InterruptIn upButton;
-    InterruptIn downButton;
-    InterruptIn rightButton;
-    InterruptIn leftButton;
 };
 
 #endif // ALARM_H

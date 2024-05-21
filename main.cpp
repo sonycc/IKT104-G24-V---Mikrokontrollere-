@@ -73,9 +73,27 @@ float latitude;         //semi, to float not 100%
 float longditude;       //semi, to float not 100%
 char city[100];         //wokring
 
+Alarm *alarm;  // Global pointer to Alarm object
 
-
-
+void setbuttonUP() {
+    buttonUP = true;
+    alarm->buttonUP = true;  // Update the flag in the Alarm object
+}
+void setbuttonDOWN() {
+    buttonDOWN = true;
+    alarm->buttonDOWN = true;  // Update the flag in the Alarm object
+}
+void setbuttonLEFT() {
+    buttonLEFT = true;
+    alarm->buttonLEFT = true;  // Update the flag in the Alarm object
+}
+void setbuttonRIGHT() {
+    buttonRIGHT = true;
+    alarm->buttonRIGHT = true;  // Update the flag in the Alarm object
+}
+void setbuttonSWAP() {
+    buttonSWAP = true;
+}
 
 
 
@@ -206,20 +224,22 @@ int main()
         }
 
         //test arne
-        if (test == 2) {
-            Alarm alarm(&speaker, lcd);
+         if (test == 2) {
+            Alarm alarmObject(&speaker, lcd);
+            alarm = &alarmObject;
 
             // Simulate setting the alarm time to 07:30
-            alarm.setAlarm(7, 30);
+            alarm->setAlarm(7, 30);
 
             // Simulate enabling the alarm
-            alarm.enableAlarm();
+            alarm->enableAlarm();
 
             // Update display to show the set alarm
-            alarm.updateDisplay();
+            alarm->updateDisplay();
 
             // Keep the system running to respond to button presses
             while (true) {
+                alarm->handleButtonPresses();
                 ThisThread::sleep_for(1s); // Sleep to save CPU resources
             }
         }
@@ -277,19 +297,3 @@ int main()
 
 }
 
-//Actual functions
-void setbuttonUP(){
-    buttonUP = true;
-}
-void setbuttonDOWN(){
-    buttonDOWN = true;
-}
-void setbuttonLEFT(){
-    buttonLEFT = true;
-}
-void setbuttonRIGHT(){
-    buttonRIGHT = true;
-}
-void setbuttonSWAP(){
-    buttonSWAP = true;
-}
