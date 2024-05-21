@@ -8,6 +8,11 @@
 #ifndef STARTUP_H
 #define STARTUP_H
 
-void startup();
+
+#include "mbed.h"
+
+int getUNIXTime(NetworkInterface *network);
+
+NetworkInterface* getWIFI();
 
 #endif

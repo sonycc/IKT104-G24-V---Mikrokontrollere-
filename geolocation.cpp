@@ -9,52 +9,16 @@
 using json = nlohmann::json;
 
 
-json GetInitialInformation(){
-
-
-    // Get pointer to default network interface
-    NetworkInterface *network = nullptr;
-
-    do {
-        printf("Get pointer to default network interface...\n");
-        network = NetworkInterface::get_default_instance();
-
-        if (!network) {
-        printf("Failed to get default network interface\n");
-        }
-
-        ThisThread::sleep_for(1s);
-    } while (network == nullptr);
-
+json GetInitialInformation(NetworkInterface *network){
 
     nsapi_size_or_error_t result;
-
-    do {
-        printf("Connecting to the network...\n");
-        result = network->connect();
-
-        if (result != NSAPI_ERROR_OK) {
-        printf("Failed to connect to network: %d\n", result);
-        }
-        ThisThread::sleep_for(1s);
-    } while (result != NSAPI_ERROR_OK);
-
     SocketAddress address;
 
-    do {
-        printf("Get local IP address...\n");
-        result = network->get_ip_address(&address);
-
-        if (result != NSAPI_ERROR_OK) {
-        printf("Failed to get local IP address: %d\n", result);
-        }
-    } while (result != NSAPI_ERROR_OK);
-
-    printf("Connected to WLAN and got IP address %s\n", address.get_ip_address());
 
     do {
 
         TCPSocket socket;
+    
 
         // Configure timeout on socket receive
         // (returns NSAPI_ERROR_WOULD_BLOCK on timeout)
@@ -187,46 +151,14 @@ json GetInitialInformation(){
     }
 
     // Parse JSON content
-    
         json jsonData = json::parse(json_start);
 
 
-        
-        // Find the "Date: " substring in the HTTP response
-        const char* date_start = strstr(http_response, "Date: ");
-        if (date_start == nullptr) {
-            // "Date: " not found in the response
-            return json(); // You can handle this error as per your requirement
-        }
-
-        // Move the pointer to the start of the date string
-        date_start += 6; // Length of "Date: "
-
-        // Find the newline character after the date string
-        const char* newline_char = strchr(date_start, '\n');
-        if (newline_char == nullptr) {
-            // Newline character not found
-            return json(); // You can handle this error as per your requirement
-        }
-
-        // Calculate the length of the date string
-        size_t date_length = newline_char - date_start;
-
-        // Allocate memory for the date string
-        char* date_string = new char[date_length + 1];
-
-        // Copy the date string
-        strncpy(date_string, date_start, date_length);
-        date_string[date_length] = '\0'; // Null-terminate the string
-
-        
-        jsonData["DATE"] = date_string;
-
-        
+        //network->disconnect();
         return jsonData;
     
     } while (true);
 
-    //need this because IDE
+    //need this because IDE complains sometimes and i can't be bothered to fix the while(true) right meow :3
     return json();
 }

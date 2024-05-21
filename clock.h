@@ -6,9 +6,15 @@
 
  */
  
- #ifndef CLOCK_H
+#ifndef CLOCK_H
 #define CLOCK_H
 
-void time();
+#include "json.hpp"
+#include "mbed.h"
 
-#endif
+using json = nlohmann::json;
+
+json GetInfo();
+void updateTimeWithFetchedData();
+
+#endif 

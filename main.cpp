@@ -30,6 +30,7 @@ DFRobot_RGBLCD1602 lcd(&lcdI2C);
 
 
 #include "geolocation.h"
+#include "startup.h"
 #include "alarm.h"
 #include "clock.h"
 #include "newsfeed.h"
@@ -37,21 +38,27 @@ DFRobot_RGBLCD1602 lcd(&lcdI2C);
 #include "temphum.h"
 
 
-InterruptIn setButton(PA_10);  
-InterruptIn incHourButton(PB_3);  
-InterruptIn incMinuteButton(PB_5);  
-extern int alarmHour;
-extern int alarmMinute;
-extern bool alarmSet;
-
-PwmOut speaker(D9);
 
 
+InterruptIn upButton(D1);  
+InterruptIn downButton(D2);  
+InterruptIn rightButton(D4); 
+InterruptIn leftButton(D5);
 
 
+InterruptIn screenButton(BUTTON1);  
+
+
+PwmOut speaker(D0);
+
+
+
+int unix;
+char unixString[15];
 float latitude;
 float longditude;
 
+char city[100];
 
 
 
@@ -68,34 +75,114 @@ int main()
         lcd.display();
         lcd.printf("test");
 
-        int test = 2;
+        NetworkInterface *network = getWIFI();
+
+        int test = 0;
 
 
-        //test ingenting
+        //Vanlig Main
         if (test == 0){
+
+            json jsonData = GetInitialInformation(network);
+
+
+
+            //set lat and logn from Geolocation
+            if (jsonData["lat"].is_number_float()) {
+            latitude = jsonData["lat"];
+            }
+            else {
+            printf("ERROR READING LATITUDE AS A FLOAT");
+            }
+
+
+            longditude = jsonData["lon"];
+
+            //get the city as a string out from the json then into a char buffer
+            string cityStr = jsonData["city"];  // Extract the std::string from the JSON data
+
+            // Ensure the string is not longer than the char array
+            if (cityStr.length() < sizeof(city)) {
+                strcpy(city, cityStr.c_str());  // Copy the content to the char array
+            }
+            else {
+                // Trunkate the city name. (realistically we can't display more than 15 characters anyway. might add a strolling loop on longer names)
+                cityStr.copy(city, sizeof(city) - 1);  // Copy up to the size of the array
+                city[sizeof(city) - 1] = '\0';  // Ensure null-termination
+            }
+
+            //get unix time
+            unix = getUNIXTime(network);
+            //int to string
+            sprintf(unixString, "%d", unix);
+
+
+
+            //reset display and print unix time
+            lcd.home();
+            lcd.printf("UNIX TIME");
+            lcd.setCursor(0, 1);
+
+            if (unix == 0){
+                printf("Error getting unix time");
+                lcd.printf("ERROR");
+            }
+            lcd.printf(unixString);
+            ThisThread::sleep_for(2s);
+
+            //restet display and print coords
+            lcd.clear();
+            lcd.home();
+
+            lcd.printf("Lat : %d", latitude);
+            lcd.setCursor(0, 1);
+            lcd.printf("Long: %d", longditude);
+            ThisThread::sleep_for(10s);
+
+
+            //reset the display and display the city
+            lcd.clear();
+            lcd.home();
+            
+            lcd.printf("City:");
+            lcd.setCursor(0, 1);
+            lcd.printf(city);
+            
+
+            ThisThread::sleep_for(2s);
+
+
             return 0;
         }
 
         //test sondre
         if (test == 1){
-            json jsonData = GetInitialInformation();
 
 
-            //set lat and logn from Geolocation
-            cout << jsonData.dump() << endl;
-            //latitude = jsonData["lat"].get(int);
-            //longditude = jsonData["long"];
 
 
-            cout << jsonData["DATE"] << endl;
+            /*
+
+            */
         }
 
         //test arne
-        if (test == 2){
-           // AlarmClock myClock(PD_3, PD_2, PD_1, PA_5, lcd);
-           checkAndSoundAlarm();
+        if (test == 2) {
+            Alarm alarm(&speaker);
 
-            //myClock.start();    
+            // Simulate setting the alarm time to 07:30
+            alarm.setAlarm(7, 30);
+
+            // Simulate enabling the alarm
+            alarm.enableAlarm();
+
+            // Update display to show the set alarm
+            alarm.updateDisplay();
+
+            // Keep the system running to respond to button presses
+            while (true) {
+                ThisThread::sleep_for(1s); // Sleep to save CPU resources
+            }
         }
 
         //test knut
@@ -111,12 +198,27 @@ int main()
 
         //test martin
         if (test == 5){
+            printf("Starting system...\n");
+            lcd.init();  // Initialize the LCD
+            lcd.display();  // Turn on the LCD display
+            lcd.clear();  // Clear any pre-existing data on the display
 
+            getUNIXTime(network);  // Update system time from IP-API
+
+            while (true) {
+                time_t now = time(NULL);  // Get the current time
+                struct tm *now_tm = localtime(&now);  // Convert time_t to tm struct
+
+                char buffer[32];  // Buffer to hold the time string
+                strftime(buffer, sizeof(buffer), "%a %d %b %H:%M", now_tm);  // Format the time e.g., "Fri 14 Apr 14:01"
+
+                lcd.setCursor(0, 0);  // Set cursor at the beginning of the first line
+                lcd.printf("%s", buffer);  // Display the formatted time on the LCD
+
+                ThisThread::sleep_for(1000ms);  // Wait for one minute
+
+            }
         }
-
-
-
-
 
         //printf("Test\n");
         ThisThread::sleep_for(1s);
