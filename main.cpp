@@ -38,21 +38,22 @@ DFRobot_RGBLCD1602 lcd(&lcdI2C);
 #include "temphum.h"
 
 
-InterruptIn setButton(PA_10);  
-InterruptIn incHourButton(PB_3);  
-InterruptIn incMinuteButton(PB_5);  
-extern int alarmHour;
-extern int alarmMinute;
-extern bool alarmSet;
+InterruptIn upButton(D1);  
+InterruptIn downButton(D2);  
+InterruptIn rightButton(D3); 
+InterruptIn leftButton(D4);
+
 
 PwmOut speaker(D9);
 
 
 
-
+int unix;
+char unixString[15];
 float latitude;
 float longditude;
 
+char city[100];
 
 
 
@@ -69,11 +70,77 @@ int main()
         lcd.display();
         lcd.printf("test");
 
-        int test = 1;
+        int test = 0;
 
 
-        //test ingenting
+        //Vanlig Main
         if (test == 0){
+
+            json jsonData = GetInitialInformation();
+
+
+            //set lat and logn from Geolocation
+            latitude = jsonData["lat"];
+            longditude = jsonData["long"];
+
+            //get the city as a string out from the json then into a char buffer
+            string cityStr = jsonData["city"];  // Extract the std::string from the JSON data
+
+            // Ensure the string is not longer than the char array
+            if (cityStr.length() < sizeof(city)) {
+                strcpy(city, cityStr.c_str());  // Copy the content to the char array
+            }
+            else {
+                // Trunkate the city name. (realistically we can't display more than 15 characters anyway. might add a strolling loop on longer names)
+                cityStr.copy(city, sizeof(city) - 1);  // Copy up to the size of the array
+                city[sizeof(city) - 1] = '\0';  // Ensure null-termination
+            }
+
+            //get unix time
+            unix = getUNIXTime();
+            //int to string
+            sprintf(unixString, "%d", unix);
+
+
+
+            //reset display and print unix time
+            lcd.home();
+            lcd.printf("UNIX TIME");
+            lcd.setCursor(0, 1);
+
+            if (unix == 0){
+                printf("Error getting unix time");
+                lcd.printf("ERROR");
+            }
+            lcd.printf(unixString);
+            ThisThread::sleep_for(2s);
+
+            //restet display and print coords
+            lcd.clear();
+            lcd.home();
+
+            lcd.printf("Lat : %d", latitude);
+            lcd.setCursor(0, 1);
+            lcd.printf("Long: %d", longditude);
+            ThisThread::sleep_for(2s);
+
+
+            //reset the display and display the city
+            lcd.clear();
+            lcd.home();
+            
+            lcd.printf("City:");
+            lcd.setCursor(0, 1);
+            lcd.printf(city);
+
+            ThisThread::sleep_for(2s);
+
+
+
+
+
+            
+
             return 0;
         }
 
@@ -81,20 +148,10 @@ int main()
         if (test == 1){
 
 
-            getUNIXTime();
 
 
             /*
-            json jsonData = GetInitialInformation();
 
-
-            //set lat and logn from Geolocation
-            cout << jsonData.dump() << endl;
-            //latitude = jsonData["lat"].get(int);
-            //longditude = jsonData["long"];
-
-
-            cout << jsonData["DATE"] << endl;
             */
         }
 
@@ -136,7 +193,7 @@ int main()
             lcd.display();  // Turn on the LCD display
             lcd.clear();  // Clear any pre-existing data on the display
 
-            updateTimeWithFetchedData();  // Update system time from IP-API
+            getUNIXTime();  // Update system time from IP-API
 
             while (true) {
                 time_t now = time(NULL);  // Get the current time
