@@ -53,7 +53,7 @@ json getNewsFeed(NetworkInterface *network){
         printf("Successfully connected to server %s\n", host);
 
         // Create HTTP request
-        const char http_request[] = "GET /v2/top-headlines?country=us&pageSize=3&apiKey=5dba11ecd00f46e4b4a7f193b64d1d93 HTTP/1.1\r\n"
+        const char http_request[] = "GET /v2/top-headlines?country=us&pageSize=1&apiKey=5dba11ecd00f46e4b4a7f193b64d1d93 HTTP/1.1\r\n"
                                     "Host: newsapi.org\r\n"
                                     "User-Agent: Mozilla/5.0\r\n"
                                     "Connection: close\r\n"
@@ -142,19 +142,18 @@ json getNewsFeed(NetworkInterface *network){
 
 
             // Find the position where the JSON content starts
-    char* json_start = strstr(http_response, "{");
+    char* json_start = strstr(http_response, "{\"status");
     if (json_start == nullptr) {
         printf("JSON content not found in the HTTP response\n");
         return json();
     }
 
+
+
     // Parse JSON content
         json jsonData = json::parse(json_start);
-
-
-        //network->disconnect();
         return jsonData;
-    
+
     } while (true);
 
     //need this because IDE complains sometimes and i can't be bothered to fix the while(true) right meow :3
