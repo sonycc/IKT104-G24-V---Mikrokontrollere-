@@ -15,6 +15,8 @@ json GetInitialInformation(){
     // Get pointer to default network interface
     NetworkInterface *network = nullptr;
 
+
+
     do {
         printf("Get pointer to default network interface...\n");
         network = NetworkInterface::get_default_instance();
@@ -187,7 +189,6 @@ json GetInitialInformation(){
     }
 
     // Parse JSON content
-    
         json jsonData = json::parse(json_start);
         
         return jsonData;

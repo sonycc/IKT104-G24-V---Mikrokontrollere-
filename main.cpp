@@ -84,9 +84,17 @@ int main()
             json jsonData = GetInitialInformation();
 
 
+
             //set lat and logn from Geolocation
+            if (jsonData["lat"].is_number_float()) {
             latitude = jsonData["lat"];
-            longditude = jsonData["long"];
+            }
+            else {
+            printf("ERROR READING LATITUDE AS A FLOAT");
+            }
+
+
+            longditude = jsonData["lon"];
 
             //get the city as a string out from the json then into a char buffer
             string cityStr = jsonData["city"];  // Extract the std::string from the JSON data
@@ -137,6 +145,7 @@ int main()
             lcd.printf("City:");
             lcd.setCursor(0, 1);
             lcd.printf(city);
+            
 
             ThisThread::sleep_for(2s);
 
@@ -157,23 +166,22 @@ int main()
 
         //test arne
         if (test == 2) {
-        Alarm alarm(&speaker);
+            Alarm alarm(&speaker);
 
-        // Simulate setting the alarm time to 07:30
-        alarm.setAlarm(7, 30);
+            // Simulate setting the alarm time to 07:30
+            alarm.setAlarm(7, 30);
 
-        // Simulate enabling the alarm
-        alarm.enableAlarm();
+            // Simulate enabling the alarm
+            alarm.enableAlarm();
 
-        // Update display to show the set alarm
-        alarm.updateDisplay();
+            // Update display to show the set alarm
+            alarm.updateDisplay();
 
-        // Keep the system running to respond to button presses
-        while (true) {
-            ThisThread::sleep_for(1s); // Sleep to save CPU resources
+            // Keep the system running to respond to button presses
+            while (true) {
+                ThisThread::sleep_for(1s); // Sleep to save CPU resources
+            }
         }
-    }
-
 
         //test knut
         if (test == 3){
