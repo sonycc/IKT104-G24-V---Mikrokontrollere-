@@ -6,7 +6,7 @@
 
 class Alarm {
 public:
-    Alarm(PwmOut *speaker);
+    Alarm(PwmOut *speaker, DFRobot_RGBLCD1602 &lcd);
     void setAlarm(int hour, int minute);
     void enableAlarm();
     void disableAlarm();
@@ -23,6 +23,7 @@ private:
     void leftButtonHandler();
 
     PwmOut *speaker;
+    DFRobot_RGBLCD1602 &lcd;  // Add a reference to the LCD object
     Thread thread;
     EventQueue queue;
 

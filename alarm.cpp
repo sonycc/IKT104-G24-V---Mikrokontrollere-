@@ -3,10 +3,8 @@
 
 using namespace std::chrono_literals;
 
-extern DFRobot_RGBLCD1602 lcd;
-
-Alarm::Alarm(PwmOut *speaker)
-    : speaker(speaker), alarmSet(false), alarmActive(false), alarmSnoozed(false), state(SET_HOUR),
+Alarm::Alarm(PwmOut *speaker, DFRobot_RGBLCD1602 &lcd)
+    : speaker(speaker), lcd(lcd), alarmSet(false), alarmActive(false), alarmSnoozed(false), state(SET_HOUR),
       upButton(D1), downButton(D2), rightButton(D3), leftButton(D4) {
     thread.start(callback(&queue, &EventQueue::dispatch_forever));
 
@@ -53,7 +51,8 @@ void Alarm::muteAlarm() {
 }
 
 void Alarm::updateDisplay() {
-    lcd.setCursor(0, 1);
+    lcd.clear();  // Clear the display before updating
+    lcd.setCursor(0, 0);  // Set cursor to the first line
     if (alarmSnoozed) {
         lcd.printf("Alarm (S)  ");
     } else if (alarmActive) {
@@ -61,8 +60,9 @@ void Alarm::updateDisplay() {
     } else if (alarmSet) {
         lcd.printf("Alarm      ");
     } else {
-        lcd.printf("                "); // Clear line 2
+        lcd.printf("                "); // Clear line 1 if no alarm is set
     }
+    lcd.setCursor(0, 1);  // Set cursor to the second line
     if (alarmSet) {
         lcd.printf("%02d:%02d", alarmHour, alarmMinute);
     }
