@@ -77,7 +77,7 @@ int main()
 
         NetworkInterface *network = getWIFI();
 
-        int test = 0;
+        int test = 3;
 
 
         //Vanlig Main
@@ -168,7 +168,7 @@ int main()
 
         //test arne
         if (test == 2) {
-            Alarm alarm(&speaker);
+            Alarm alarm(&speaker, lcd);
 
             // Simulate setting the alarm time to 07:30
             alarm.setAlarm(7, 30);
@@ -187,7 +187,7 @@ int main()
 
         //test knut
         if (test == 3){
-            json jsonData = GetEntireNewsFeed();
+            json jsonData = getNewsFeed(network);
 
         }
 
