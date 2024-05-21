@@ -30,6 +30,7 @@ DFRobot_RGBLCD1602 lcd(&lcdI2C);
 
 
 #include "geolocation.h"
+#include "startup.h"
 #include "alarm.h"
 #include "clock.h"
 #include "newsfeed.h"
@@ -68,7 +69,7 @@ int main()
         lcd.display();
         lcd.printf("test");
 
-        int test = 5;
+        int test = 1;
 
 
         //test ingenting
@@ -78,6 +79,12 @@ int main()
 
         //test sondre
         if (test == 1){
+
+
+            getUNIXTime();
+
+
+            /*
             json jsonData = GetInitialInformation();
 
 
@@ -88,6 +95,7 @@ int main()
 
 
             cout << jsonData["DATE"] << endl;
+            */
         }
 
         //test arne

@@ -203,6 +203,9 @@ void getUNIXTime(){
         //unixtime = jsonData["unixtime"];
 
 
+        string test = jsonData["unixtime"];
+        printf(test.c_str());
+
         
         return;
     
