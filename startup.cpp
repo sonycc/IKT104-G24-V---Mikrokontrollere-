@@ -17,48 +17,11 @@
 using json = nlohmann::json;
 
 
-int getUNIXTime(){
-
-
-    // Get pointer to default network interface
-    NetworkInterface *network = nullptr;
-
-    do {
-        printf("Get pointer to default network interface...\n");
-        network = NetworkInterface::get_default_instance();
-
-        if (!network) {
-        printf("Failed to get default network interface\n");
-        }
-
-        ThisThread::sleep_for(1s);
-    } while (network == nullptr);
+int getUNIXTime(NetworkInterface *network){
 
 
     nsapi_size_or_error_t result;
-
-    do {
-        printf("Connecting to the network...\n");
-        result = network->connect();
-
-        if (result != NSAPI_ERROR_OK) {
-        printf("Failed to connect to network: %d\n", result);
-        }
-        ThisThread::sleep_for(1s);
-    } while (result != NSAPI_ERROR_OK);
-
     SocketAddress address;
-
-    do {
-        printf("Get local IP address...\n");
-        result = network->get_ip_address(&address);
-
-        if (result != NSAPI_ERROR_OK) {
-        printf("Failed to get local IP address: %d\n", result);
-        }
-    } while (result != NSAPI_ERROR_OK);
-
-    printf("Connected to WLAN and got IP address %s\n", address.get_ip_address());
 
     do {
 
@@ -215,4 +178,53 @@ int getUNIXTime(){
     
     } while (true);
 
+}
+
+
+NetworkInterface* getWIFI(){
+    
+
+    // Get pointer to default network interface
+    NetworkInterface *network = nullptr;
+
+
+
+    do {
+        printf("Get pointer to default network interface...\n");
+        network = NetworkInterface::get_default_instance();
+
+        if (!network) {
+        printf("Failed to get default network interface\n");
+        }
+
+        ThisThread::sleep_for(1s);
+    } while (network == nullptr);
+
+
+    nsapi_size_or_error_t result;
+
+    do {
+        printf("Connecting to the network...\n");
+        result = network->connect();
+
+        if (result != NSAPI_ERROR_OK) {
+        printf("Failed to connect to network: %d\n", result);
+        }
+        ThisThread::sleep_for(1s);
+    } while (result != NSAPI_ERROR_OK);
+
+    SocketAddress address;
+
+    do {
+        printf("Get local IP address...\n");
+        result = network->get_ip_address(&address);
+
+        if (result != NSAPI_ERROR_OK) {
+        printf("Failed to get local IP address: %d\n", result);
+        }
+    } while (result != NSAPI_ERROR_OK);
+
+    printf("Connected to WLAN and got IP address %s\n", address.get_ip_address());
+
+    return network;
 }

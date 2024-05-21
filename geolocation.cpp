@@ -9,54 +9,16 @@
 using json = nlohmann::json;
 
 
-json GetInitialInformation(){
-
-
-    // Get pointer to default network interface
-    NetworkInterface *network = nullptr;
-
-
-
-    do {
-        printf("Get pointer to default network interface...\n");
-        network = NetworkInterface::get_default_instance();
-
-        if (!network) {
-        printf("Failed to get default network interface\n");
-        }
-
-        ThisThread::sleep_for(1s);
-    } while (network == nullptr);
-
+json GetInitialInformation(NetworkInterface *network){
 
     nsapi_size_or_error_t result;
-
-    do {
-        printf("Connecting to the network...\n");
-        result = network->connect();
-
-        if (result != NSAPI_ERROR_OK) {
-        printf("Failed to connect to network: %d\n", result);
-        }
-        ThisThread::sleep_for(1s);
-    } while (result != NSAPI_ERROR_OK);
-
     SocketAddress address;
 
-    do {
-        printf("Get local IP address...\n");
-        result = network->get_ip_address(&address);
-
-        if (result != NSAPI_ERROR_OK) {
-        printf("Failed to get local IP address: %d\n", result);
-        }
-    } while (result != NSAPI_ERROR_OK);
-
-    printf("Connected to WLAN and got IP address %s\n", address.get_ip_address());
 
     do {
 
         TCPSocket socket;
+    
 
         // Configure timeout on socket receive
         // (returns NSAPI_ERROR_WOULD_BLOCK on timeout)
@@ -190,7 +152,9 @@ json GetInitialInformation(){
 
     // Parse JSON content
         json jsonData = json::parse(json_start);
-        
+
+
+        //network->disconnect();
         return jsonData;
     
     } while (true);

@@ -75,13 +75,15 @@ int main()
         lcd.display();
         lcd.printf("test");
 
+        NetworkInterface *network = getWIFI();
+
         int test = 0;
 
 
         //Vanlig Main
         if (test == 0){
 
-            json jsonData = GetInitialInformation();
+            json jsonData = GetInitialInformation(network);
 
 
 
@@ -110,7 +112,7 @@ int main()
             }
 
             //get unix time
-            unix = getUNIXTime();
+            unix = getUNIXTime(network);
             //int to string
             sprintf(unixString, "%d", unix);
 
@@ -135,7 +137,7 @@ int main()
             lcd.printf("Lat : %d", latitude);
             lcd.setCursor(0, 1);
             lcd.printf("Long: %d", longditude);
-            ThisThread::sleep_for(2s);
+            ThisThread::sleep_for(10s);
 
 
             //reset the display and display the city
@@ -201,7 +203,7 @@ int main()
             lcd.display();  // Turn on the LCD display
             lcd.clear();  // Clear any pre-existing data on the display
 
-            getUNIXTime();  // Update system time from IP-API
+            getUNIXTime(network);  // Update system time from IP-API
 
             while (true) {
                 time_t now = time(NULL);  // Get the current time

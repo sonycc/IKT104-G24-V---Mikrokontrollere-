@@ -7,7 +7,7 @@ extern DFRobot_RGBLCD1602 lcd;
 
 Alarm::Alarm(PwmOut *speaker)
     : speaker(speaker), alarmSet(false), alarmActive(false), alarmSnoozed(false), state(SET_HOUR),
-      upButton(D1), downButton(D2), rightButton(D3), leftButton(D4) {
+      upButton(D1), downButton(D2), rightButton(D4), leftButton(D5) {
     thread.start(callback(&queue, &EventQueue::dispatch_forever));
 
     upButton.rise(callback(this, &Alarm::upButtonHandler));
