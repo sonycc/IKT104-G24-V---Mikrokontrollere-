@@ -38,13 +38,18 @@ DFRobot_RGBLCD1602 lcd(&lcdI2C);
 #include "temphum.h"
 
 
+
+
 InterruptIn upButton(D1);  
 InterruptIn downButton(D2);  
-InterruptIn rightButton(D3); 
-InterruptIn leftButton(D4);
+InterruptIn rightButton(D4); 
+InterruptIn leftButton(D5);
 
 
-PwmOut speaker(D9);
+InterruptIn screenButton(BUTTON1);  
+
+
+PwmOut speaker(D0);
 
 
 
@@ -135,11 +140,6 @@ int main()
 
             ThisThread::sleep_for(2s);
 
-
-
-
-
-            
 
             return 0;
         }
