@@ -91,12 +91,24 @@ int main()
         }
 
         //test arne
-        if (test == 2){
-           // AlarmClock myClock(PD_3, PD_2, PD_1, PA_5, lcd);
-           checkAndSoundAlarm();
+        if (test == 2) {
+        Alarm alarm(&speaker);
 
-            //myClock.start();    
+        // Simulate setting the alarm time to 07:30
+        alarm.setAlarm(7, 30);
+
+        // Simulate enabling the alarm
+        alarm.enableAlarm();
+
+        // Update display to show the set alarm
+        alarm.updateDisplay();
+
+        // Keep the system running to respond to button presses
+        while (true) {
+            ThisThread::sleep_for(1s); // Sleep to save CPU resources
         }
+    }
+
 
         //test knut
         if (test == 3){

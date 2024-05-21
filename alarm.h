@@ -17,6 +17,10 @@ public:
 private:
     void soundAlarm();
     void checkAlarm();
+    void upButtonHandler();
+    void downButtonHandler();
+    void rightButtonHandler();
+    void leftButtonHandler();
 
     PwmOut *speaker;
     Thread thread;
@@ -30,16 +34,17 @@ private:
 
     Timer alarmTimer;
 
-    void upButtonHandler();
-    void downButtonHandler();
-    void rightButtonHandler();
-    void leftButtonHandler();
-
     enum State {
         SET_HOUR,
         SET_MINUTE,
         ENABLE_DISABLE
     } state;
+
+    // Button definitions
+    InterruptIn upButton;
+    InterruptIn downButton;
+    InterruptIn rightButton;
+    InterruptIn leftButton;
 };
 
 #endif // ALARM_H

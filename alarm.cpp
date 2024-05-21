@@ -1,17 +1,13 @@
 #include "alarm.h"
 #include <chrono>
 
-using namespace std::chrono_literals; // for using 1s, 500ms, etc.
+using namespace std::chrono_literals;
 
 extern DFRobot_RGBLCD1602 lcd;
 
-InterruptIn upButton(D1);
-InterruptIn downButton(D2);
-InterruptIn rightButton(D3);
-InterruptIn leftButton(D4);
-
 Alarm::Alarm(PwmOut *speaker)
-    : speaker(speaker), alarmSet(false), alarmActive(false), alarmSnoozed(false), state(SET_HOUR) {
+    : speaker(speaker), alarmSet(false), alarmActive(false), alarmSnoozed(false), state(SET_HOUR),
+      upButton(D1), downButton(D2), rightButton(D3), leftButton(D4) {
     thread.start(callback(&queue, &EventQueue::dispatch_forever));
 
     upButton.rise(callback(this, &Alarm::upButtonHandler));
