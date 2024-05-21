@@ -3,8 +3,9 @@
 #define GEOLOCATION_H
 
 #include "json.hpp"
+#include "mbed.h"
 
 
-nlohmann::json GetInitialInformation();
+nlohmann::json GetInitialInformation(NetworkInterface *network);
 
 #endif

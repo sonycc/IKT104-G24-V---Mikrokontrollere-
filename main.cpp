@@ -38,13 +38,18 @@ DFRobot_RGBLCD1602 lcd(&lcdI2C);
 #include "temphum.h"
 
 
+
+
 InterruptIn upButton(D1);  
 InterruptIn downButton(D2);  
-InterruptIn rightButton(D3); 
-InterruptIn leftButton(D4);
+InterruptIn rightButton(D4); 
+InterruptIn leftButton(D5);
 
 
-PwmOut speaker(D9);
+InterruptIn screenButton(BUTTON1);  
+
+
+PwmOut speaker(D0);
 
 
 
@@ -70,18 +75,28 @@ int main()
         lcd.display();
         lcd.printf("test");
 
+        NetworkInterface *network = getWIFI();
+
         int test = 0;
 
 
         //Vanlig Main
         if (test == 0){
 
-            json jsonData = GetInitialInformation();
+            json jsonData = GetInitialInformation(network);
+
 
 
             //set lat and logn from Geolocation
+            if (jsonData["lat"].is_number_float()) {
             latitude = jsonData["lat"];
-            longditude = jsonData["long"];
+            }
+            else {
+            printf("ERROR READING LATITUDE AS A FLOAT");
+            }
+
+
+            longditude = jsonData["lon"];
 
             //get the city as a string out from the json then into a char buffer
             string cityStr = jsonData["city"];  // Extract the std::string from the JSON data
@@ -97,7 +112,7 @@ int main()
             }
 
             //get unix time
-            unix = getUNIXTime();
+            unix = getUNIXTime(network);
             //int to string
             sprintf(unixString, "%d", unix);
 
@@ -122,7 +137,7 @@ int main()
             lcd.printf("Lat : %d", latitude);
             lcd.setCursor(0, 1);
             lcd.printf("Long: %d", longditude);
-            ThisThread::sleep_for(2s);
+            ThisThread::sleep_for(10s);
 
 
             //reset the display and display the city
@@ -132,14 +147,10 @@ int main()
             lcd.printf("City:");
             lcd.setCursor(0, 1);
             lcd.printf(city);
+            
 
             ThisThread::sleep_for(2s);
 
-
-
-
-
-            
 
             return 0;
         }
@@ -157,23 +168,22 @@ int main()
 
         //test arne
         if (test == 2) {
-        Alarm alarm(&speaker);
+            Alarm alarm(&speaker);
 
-        // Simulate setting the alarm time to 07:30
-        alarm.setAlarm(7, 30);
+            // Simulate setting the alarm time to 07:30
+            alarm.setAlarm(7, 30);
 
-        // Simulate enabling the alarm
-        alarm.enableAlarm();
+            // Simulate enabling the alarm
+            alarm.enableAlarm();
 
-        // Update display to show the set alarm
-        alarm.updateDisplay();
+            // Update display to show the set alarm
+            alarm.updateDisplay();
 
-        // Keep the system running to respond to button presses
-        while (true) {
-            ThisThread::sleep_for(1s); // Sleep to save CPU resources
+            // Keep the system running to respond to button presses
+            while (true) {
+                ThisThread::sleep_for(1s); // Sleep to save CPU resources
+            }
         }
-    }
-
 
         //test knut
         if (test == 3){
@@ -193,7 +203,7 @@ int main()
             lcd.display();  // Turn on the LCD display
             lcd.clear();  // Clear any pre-existing data on the display
 
-            getUNIXTime();  // Update system time from IP-API
+            getUNIXTime(network);  // Update system time from IP-API
 
             while (true) {
                 time_t now = time(NULL);  // Get the current time

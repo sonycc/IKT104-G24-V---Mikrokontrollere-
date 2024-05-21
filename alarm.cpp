@@ -3,9 +3,17 @@
 
 using namespace std::chrono_literals;
 
+<<<<<<< HEAD
 Alarm::Alarm(PwmOut *speaker, DFRobot_RGBLCD1602 &lcd)
     : speaker(speaker), lcd(lcd), alarmSet(false), alarmActive(false), alarmSnoozed(false), state(SET_HOUR),
       upButton(D1), downButton(D2), rightButton(D3), leftButton(D4) {
+=======
+extern DFRobot_RGBLCD1602 lcd;
+
+Alarm::Alarm(PwmOut *speaker)
+    : speaker(speaker), alarmSet(false), alarmActive(false), alarmSnoozed(false), state(SET_HOUR),
+      upButton(D1), downButton(D2), rightButton(D4), leftButton(D5) {
+>>>>>>> 0ba01d7e99425a77da0b77cd19321f07bfbc3097
     thread.start(callback(&queue, &EventQueue::dispatch_forever));
 
     upButton.rise(callback(this, &Alarm::upButtonHandler));
