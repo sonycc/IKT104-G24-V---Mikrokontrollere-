@@ -68,7 +68,7 @@ int main()
         lcd.display();
         lcd.printf("test");
 
-        int test = 2;
+        int test = 5;
 
 
         //test ingenting
@@ -123,12 +123,27 @@ int main()
 
         //test martin
         if (test == 5){
+            printf("Starting system...\n");
+            lcd.init();  // Initialize the LCD
+            lcd.display();  // Turn on the LCD display
+            lcd.clear();  // Clear any pre-existing data on the display
 
+            updateTimeWithFetchedData();  // Update system time from IP-API
+
+            while (true) {
+                time_t now = time(NULL);  // Get the current time
+                struct tm *now_tm = localtime(&now);  // Convert time_t to tm struct
+
+                char buffer[32];  // Buffer to hold the time string
+                strftime(buffer, sizeof(buffer), "%a %d %b %H:%M", now_tm);  // Format the time e.g., "Fri 14 Apr 14:01"
+
+                lcd.setCursor(0, 0);  // Set cursor at the beginning of the first line
+                lcd.printf("%s", buffer);  // Display the formatted time on the LCD
+
+                ThisThread::sleep_for(1000ms);  // Wait for one minute
+
+            }
         }
-
-
-
-
 
         //printf("Test\n");
         ThisThread::sleep_for(1s);
