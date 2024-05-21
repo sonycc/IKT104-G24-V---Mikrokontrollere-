@@ -4,6 +4,7 @@
 #include "json.hpp"
 using json = nlohmann::json;
 
-json GetEntireNewsFeed();
+json getNewsFeed();
+
 
 #endif // NEWSFEED_H
