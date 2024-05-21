@@ -17,7 +17,7 @@
 using json = nlohmann::json;
 
 
-void getUNIXTime(){
+int getUNIXTime(){
 
 
     // Get pointer to default network interface
@@ -191,7 +191,7 @@ void getUNIXTime(){
     char* json_start = strstr(http_response, "{");
     if (json_start == nullptr) {
         printf("JSON content not found in the HTTP response\n");
-        return;
+        return 0;
     }
 
     // Parse JSON content
@@ -203,11 +203,15 @@ void getUNIXTime(){
         //unixtime = jsonData["unixtime"];
 
 
-        string test = jsonData["unixtime"];
-        printf(test.c_str());
+        int test = jsonData["unixtime"];
+
+        cout << test << endl;
+        printf("test");
+
+        set_time(test);
 
         
-        return;
+        return test;
     
     } while (true);
 
