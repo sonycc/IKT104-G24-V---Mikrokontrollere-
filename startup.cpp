@@ -13,8 +13,59 @@
 #include <string>
 #include "json.hpp"
 
+#include "startup.h"
+
 
 using json = nlohmann::json;
+
+
+NetworkInterface* getWIFI(){
+    
+
+    // Get pointer to default network interface
+    NetworkInterface *network = nullptr;
+
+
+
+    do {
+        printf("Get pointer to default network interface...\n");
+        network = NetworkInterface::get_default_instance();
+
+        if (!network) {
+        printf("Failed to get default network interface\n");
+        }
+
+        ThisThread::sleep_for(1s);
+    } while (network == nullptr);
+
+
+    nsapi_size_or_error_t result;
+
+    do {
+        printf("Connecting to the network...\n");
+        result = network->connect();
+
+        if (result != NSAPI_ERROR_OK) {
+        printf("Failed to connect to network: %d\n", result);
+        }
+        ThisThread::sleep_for(1s);
+    } while (result != NSAPI_ERROR_OK);
+
+    SocketAddress address;
+
+    do {
+        printf("Get local IP address...\n");
+        result = network->get_ip_address(&address);
+
+        if (result != NSAPI_ERROR_OK) {
+        printf("Failed to get local IP address: %d\n", result);
+        }
+    } while (result != NSAPI_ERROR_OK);
+
+    printf("Connected to WLAN and got IP address %s\n", address.get_ip_address());
+
+    return network;
+}
 
 
 int getUNIXTime(NetworkInterface *network){
@@ -166,65 +217,92 @@ int getUNIXTime(NetworkInterface *network){
         //unixtime = jsonData["unixtime"];
 
 
-        int test = jsonData["unixtime"];
+        int unixtime = jsonData["unixtime"];
+        string UNIXoffsetString = jsonData["utc_offset"];
 
-        cout << test << endl;
+        int UNIXoffset = getUNIXoffset(UNIXoffsetString);
+
+        cout << unixtime << endl;
         printf("test");
 
-        set_time(test);
+        set_time(unixtime+UNIXoffset);
 
         
-        return test;
+        return unixtime;
     
     } while (true);
 
 }
 
+void startupScreen(DFRobot_RGBLCD1602& lcd, float lat, float lon, char city[100], int unix){
 
-NetworkInterface* getWIFI(){
+
+            char unixString[15];
+            sprintf(unixString, "%d", unix);
+
+    
+            //reset display and print unix time
+            lcd.home();
+            lcd.printf("UNIX TIME");
+            lcd.setCursor(0, 1);
+
+            if (unix == 0){
+                printf("Error getting unix time");
+                lcd.printf("ERROR");
+            }
+            lcd.printf(unixString);
+            ThisThread::sleep_for(2s);
+
+            //restet display and print coords
+            lcd.clear();
+            lcd.home();
+
+            lcd.printf("Lat : %.4f", lat);
+            lcd.setCursor(0, 1);
+            lcd.printf("Long: %.4f", lon);
+            ThisThread::sleep_for(2s);
+
+
+            //reset the display and display the city
+            lcd.clear();
+            lcd.home();
+            
+            lcd.printf("City:");
+            lcd.setCursor(0, 1);
+            lcd.printf(city);
+            
+
+            ThisThread::sleep_for(2s);
+
+
+            return;
+}
+
+
+int getUNIXoffset(string offsetString){
+    int offset;
+
+
+
     
 
-    // Get pointer to default network interface
-    NetworkInterface *network = nullptr;
+    // Extract the sign
+    char sign = offsetString[0];
+
+    // Extract the hours and minutes as integers
+    int hours = std::atoi(offsetString.substr(1, 2).c_str());
+    int minutes = std::atoi(offsetString.substr(4, 2).c_str());
+
+    // Convert hours and minutes to seconds
+    offset = (hours * 3600) + (minutes * 60);
+
+    // Adjust the sign
+    if (sign == '-') {
+        offset = -offset;
+    }
+
+    
 
 
-
-    do {
-        printf("Get pointer to default network interface...\n");
-        network = NetworkInterface::get_default_instance();
-
-        if (!network) {
-        printf("Failed to get default network interface\n");
-        }
-
-        ThisThread::sleep_for(1s);
-    } while (network == nullptr);
-
-
-    nsapi_size_or_error_t result;
-
-    do {
-        printf("Connecting to the network...\n");
-        result = network->connect();
-
-        if (result != NSAPI_ERROR_OK) {
-        printf("Failed to connect to network: %d\n", result);
-        }
-        ThisThread::sleep_for(1s);
-    } while (result != NSAPI_ERROR_OK);
-
-    SocketAddress address;
-
-    do {
-        printf("Get local IP address...\n");
-        result = network->get_ip_address(&address);
-
-        if (result != NSAPI_ERROR_OK) {
-        printf("Failed to get local IP address: %d\n", result);
-        }
-    } while (result != NSAPI_ERROR_OK);
-
-    printf("Connected to WLAN and got IP address %s\n", address.get_ip_address());
-
-    return network;
+    return offset;
 }

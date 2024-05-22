@@ -4,20 +4,11 @@
 using namespace std::chrono_literals;
 
 Alarm::Alarm(PwmOut *speaker, DFRobot_RGBLCD1602 &lcd)
-    : speaker(speaker),
-    lcd(lcd),
-    alarmSet(false),
-    alarmActive(false),
-    alarmSnoozed(false),
-    state(SET_HOUR),
-    buttonUP(false),
-    buttonDOWN(false),
-    buttonLEFT(false),
-    buttonRIGHT(false)
-    {
+    : speaker(speaker), lcd(lcd), alarmSet(false), alarmActive(false), alarmSnoozed(false), state(SET_HOUR),
+      buttonUP(false), buttonDOWN(false), buttonLEFT(false), buttonRIGHT(false) {
     thread.start(callback(&queue, &EventQueue::dispatch_forever));
     queue.call_every(1s, callback(this, &Alarm::checkAlarm));
-    }
+}
 
 void Alarm::setAlarm(int hour, int minute) {
     alarmHour = hour;
@@ -28,6 +19,7 @@ void Alarm::setAlarm(int hour, int minute) {
 
 void Alarm::enableAlarm() {
     alarmSet = true;
+    alarmActive = false;  // Initially not active until the alarm time is reached
     updateDisplay();
 }
 
@@ -56,16 +48,13 @@ void Alarm::muteAlarm() {
 void Alarm::updateDisplay() {
     lcd.setCursor(0, 1);
     if (alarmSnoozed) {
-        lcd.printf("Alarm (S)  ");
+        lcd.printf("Alarm (S)  %02d:%02d", alarmHour, alarmMinute);
     } else if (alarmActive) {
-        lcd.printf("Alarm (A)  ");
+        lcd.printf("Alarm (A)  %02d:%02d", alarmHour, alarmMinute);
     } else if (alarmSet) {
-        lcd.printf("Alarm      ");
+        lcd.printf("Alarm (E)  %02d:%02d", alarmHour, alarmMinute);
     } else {
         lcd.printf("                "); // Clear line 2
-    }
-    if (alarmSet) {
-        lcd.printf("%02d:%02d", alarmHour, alarmMinute);
     }
 }
 
@@ -81,10 +70,12 @@ void Alarm::checkAlarm() {
     struct tm *now_tm = localtime(&now);
 
     if (alarmSet && now_tm->tm_hour == alarmHour && now_tm->tm_min == alarmMinute) {
-        alarmActive = true;
-        alarmTimer.start();
-        updateDisplay();
-        soundAlarm();
+        if (!alarmActive) {
+            alarmActive = true;
+            alarmTimer.start();
+            updateDisplay();
+            soundAlarm();
+        }
     }
 
     auto elapsed_time = std::chrono::duration_cast<std::chrono::seconds>(alarmTimer.elapsed_time()).count();
@@ -130,7 +121,14 @@ void Alarm::handleButtonPresses() {
             setAlarm(alarmHour, alarmMinute);
         } else if (state == ENABLE_DISABLE) {
             enableAlarm();
+            state = SNOOZE;  // Move to snooze state
+        } else if (state == SNOOZE) {
+            if (alarmActive) {
+                snoozeAlarm();
+            }
+            state = SET_HOUR;  // Loop back to setting the hour
         }
+        updateDisplay();
     }
     if (buttonLEFT) {
         buttonLEFT = false;
@@ -139,5 +137,13 @@ void Alarm::handleButtonPresses() {
         } else {
             muteAlarm();
         }
+        updateDisplay();
+    }
+}
+
+void Alarm::setActive() {
+    if (!alarmActive && alarmSet) {
+        alarmActive = true;
+        updateDisplay();
     }
 }
