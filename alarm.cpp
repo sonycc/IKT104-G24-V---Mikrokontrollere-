@@ -16,8 +16,16 @@ Alarm::Alarm(PwmOut *speaker, DFRobot_RGBLCD1602 &lcd)
     }
 
 void Alarm::setAlarm(int hour, int minute) {
-    alarmHour = hour;
-    alarmMinute = minute;
+    struct tm alarm_tm = {};
+    time_t now = time(NULL);
+    alarm_tm = *localtime(&now);
+    alarm_tm.tm_hour = hour;
+    alarm_tm.tm_min = minute;
+
+    //convert alarm time to UNIX timestamp
+    alarmTime = mktime(&alarm_tm);
+
+
     alarmSet = true;
     updateDisplay();
 }
@@ -50,6 +58,16 @@ void Alarm::muteAlarm() {
 }
 
 void Alarm::updateDisplay() {
+    
+    time_t now = time(NULL);
+
+    struct tm *now_tm = localtime(&now);
+
+    lcd.setCursor(0, 0);
+    char buffer[20];
+    strftime(buffer, sizeof(buffer), "%H:%M:%S", now_tm);
+    lcd.printf("Time: %s\n", buffer);
+
     lcd.setCursor(0, 1);
     if (alarmSnoozed) {
         lcd.printf("Alarm (S)  ");
@@ -90,9 +108,9 @@ void Alarm::soundAlarm() {
 
 void Alarm::checkAlarm() {
     time_t now = time(NULL);
-    struct tm *now_tm = localtime(&now);
+   
 
-    if (alarmSet && now_tm->tm_hour == alarmHour && now_tm->tm_min == alarmMinute) {
+    if (alarmSet && now >= alarmTime) {
         alarmActive = true;
         alarmTimer.start();
         updateDisplay();
