@@ -32,5 +32,4 @@ extern InterruptIn screenButton;
 void initializeButtonInterrupts();
 
 
-
 #endif

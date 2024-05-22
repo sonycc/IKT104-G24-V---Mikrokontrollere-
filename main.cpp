@@ -45,7 +45,6 @@ PwmOut speaker(D0);
 
 
 int unix;               //working
-char unixString[15];    //working
 float latitude;         //semi, to float not 100%
 float longditude;       //semi, to float not 100%
 char city[100];         //wokring
@@ -55,13 +54,10 @@ Alarm *alarm;  // Global pointer to Alarm object
 
 
 
-
-
-
 int main()
 {
     bool loop = false;
-    int test = 2;
+    int test = 0;
 
 
 
@@ -84,10 +80,10 @@ int main()
 
             //set lat and logn from Geolocation
             if (jsonData["lat"].is_number_float()) {
-            latitude = jsonData["lat"];
+                latitude = jsonData["lat"];
             }
             else {
-            printf("ERROR READING LATITUDE AS A FLOAT");
+                printf("ERROR READING LATITUDE AS A FLOAT");
             }
 
 
@@ -109,45 +105,12 @@ int main()
             //get unix time
             unix = getUNIXTime(network);
             //int to string
-            sprintf(unixString, "%d", unix);
 
 
 
-            //reset display and print unix time
-            lcd.home();
-            lcd.printf("UNIX TIME");
-            lcd.setCursor(0, 1);
-
-            if (unix == 0){
-                printf("Error getting unix time");
-                lcd.printf("ERROR");
-            }
-            lcd.printf(unixString);
-            ThisThread::sleep_for(2s);
-
-            //restet display and print coords
-            lcd.clear();
-            lcd.home();
-
-            lcd.printf("Lat : %d", latitude);
-            lcd.setCursor(0, 1);
-            lcd.printf("Long: %d", longditude);
-            ThisThread::sleep_for(10s);
 
 
-            //reset the display and display the city
-            lcd.clear();
-            lcd.home();
-            
-            lcd.printf("City:");
-            lcd.setCursor(0, 1);
-            lcd.printf(city);
-            
 
-            ThisThread::sleep_for(2s);
-
-
-            return 0;
         }
 
         //test sondre
