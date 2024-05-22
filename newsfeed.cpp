@@ -30,6 +30,10 @@ const char root_ca[] =
    "-----END CERTIFICATE-----\n";
 
 void fetchRSS(NetworkInterface *network, DFRobot_RGBLCD1602& lcd) {
+
+    lcd.clear();
+
+    lcd.printf("Fetching news...");
     nsapi_size_or_error_t result;
     SocketAddress address;
 
