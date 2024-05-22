@@ -37,88 +37,28 @@ DFRobot_RGBLCD1602 lcd(&lcdI2C);
 #include "weather.h"
 #include "temphum.h"
 
+#include "helperFuncs.h"
+#include "buttonFuncs.h"
+
 PwmOut speaker(D0);
-
-
-// Init functions
-void setbuttonUP();
-void setbuttonDOWN();
-void setbuttonLEFT();
-void setbuttonRIGHT();
-void setbuttonSWAP();
-
-
-
-//set up the interupt buttons
-InterruptIn upButton(D1, PullDown);  
-InterruptIn downButton(D2, PullDown);  
-InterruptIn leftButton(D4, PullDown); 
-InterruptIn rightButton(D5, PullDown);
-//swap screen button
-InterruptIn screenButton(BUTTON1, PullUp);      //needs to be pullup for god knows why.
-
-volatile bool buttonUP;
-volatile bool buttonDOWN;
-volatile bool buttonLEFT;
-volatile bool buttonRIGHT;
-volatile bool buttonSWAP;
-
-
 
 
 
 int unix;               //working
-char unixString[15];    //working
 float latitude;         //semi, to float not 100%
 float longditude;       //semi, to float not 100%
 char city[100];         //wokring
 
 Alarm *alarm;  // Global pointer to Alarm object
 
-void setbuttonUP() {
-    buttonUP = true;
-    alarm->buttonUP = true;  // Update the flag in the Alarm object
-}
-void setbuttonDOWN() {
-    buttonDOWN = true;
-    alarm->buttonDOWN = true;  // Update the flag in the Alarm object
-}
-void setbuttonLEFT() {
-    buttonLEFT = true;
-    alarm->buttonLEFT = true;  // Update the flag in the Alarm object
-}
-void setbuttonRIGHT() {
-    buttonRIGHT = true;
-    alarm->buttonRIGHT = true;  // Update the flag in the Alarm object
-}
-void setbuttonSWAP() {
-    buttonSWAP = true;
-}
-
-    enum Screen {
-        BOOT_SCREEN,
-        CLOCK_SCREEN,
-        ALARM_SCREEN,
-        TEMPHUM_SCREEN,
-        WEATHER_SCREEN,
-        CITY_INPUT_SCREEN,
-        NEWSFEED_SCREEN
-    } screen;
 
 
 
 int main()
 {
     bool loop = false;
-    int test = 2;
+    int test = 0;
 
-
-    
-    upButton.rise(&setbuttonUP);
-    downButton.rise(&setbuttonDOWN);
-    leftButton.rise(&setbuttonLEFT);
-    rightButton.rise(&setbuttonRIGHT);
-    screenButton.fall(&setbuttonSWAP);
 
 
     do {
@@ -140,10 +80,10 @@ int main()
 
             //set lat and logn from Geolocation
             if (jsonData["lat"].is_number_float()) {
-            latitude = jsonData["lat"];
+                latitude = jsonData["lat"];
             }
             else {
-            printf("ERROR READING LATITUDE AS A FLOAT");
+                printf("ERROR READING LATITUDE AS A FLOAT");
             }
 
 
@@ -165,45 +105,12 @@ int main()
             //get unix time
             unix = getUNIXTime(network);
             //int to string
-            sprintf(unixString, "%d", unix);
 
 
 
-            //reset display and print unix time
-            lcd.home();
-            lcd.printf("UNIX TIME");
-            lcd.setCursor(0, 1);
-
-            if (unix == 0){
-                printf("Error getting unix time");
-                lcd.printf("ERROR");
-            }
-            lcd.printf(unixString);
-            ThisThread::sleep_for(2s);
-
-            //restet display and print coords
-            lcd.clear();
-            lcd.home();
-
-            lcd.printf("Lat : %d", latitude);
-            lcd.setCursor(0, 1);
-            lcd.printf("Long: %d", longditude);
-            ThisThread::sleep_for(10s);
 
 
-            //reset the display and display the city
-            lcd.clear();
-            lcd.home();
-            
-            lcd.printf("City:");
-            lcd.setCursor(0, 1);
-            lcd.printf(city);
-            
 
-            ThisThread::sleep_for(2s);
-
-
-            return 0;
         }
 
         //test sondre
@@ -294,14 +201,6 @@ int main()
 
     } while(loop);
 
-
-    /*
-    setButton.rise(&setAlarm);
-    incHourButton.rise(&incrementHour);
-    incMinuteButton.rise(&incrementMinute);
-
-     alarmTicker.attach(&checkAlarm, 60.0);
-    */
      
 
 }

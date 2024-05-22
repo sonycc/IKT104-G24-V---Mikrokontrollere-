@@ -10,9 +10,14 @@
 
 
 #include "mbed.h"
+#include "DFRobot_RGBLCD1602.h"
+#include <string>
+
 
 int getUNIXTime(NetworkInterface *network);
 
 NetworkInterface* getWIFI();
+
+void startupScreen(DFRobot_RGBLCD1602& lcd, float lat, float lon, char city[100], int unix);
 
 #endif
