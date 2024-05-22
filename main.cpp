@@ -58,7 +58,7 @@ Alarm *alarm;  // Global pointer to Alarm object
 int main()
 {
     bool loop = false;
-    int test = 0;
+    int test = 3;
 
 
 
@@ -168,8 +168,9 @@ int main()
         }
 
         //test knut
-        if (test == 3){
-            json jsonData = getNewsFeed(network);
+         if (test == 3) {
+
+        fetchRSS(network, lcd);
 
         }
 
