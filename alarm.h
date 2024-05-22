@@ -13,6 +13,7 @@
 
 #include "mbed.h"
 #include "DFRobot_RGBLCD1602.h"
+#include "startup.h"
 
 class Alarm {
 public:
@@ -42,6 +43,7 @@ private:
 
     int alarmHour;
     int alarmMinute;
+    time_t alarmTime;
     bool alarmSet;
     bool alarmActive;
     bool alarmSounding;
