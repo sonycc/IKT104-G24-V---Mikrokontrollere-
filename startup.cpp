@@ -68,7 +68,7 @@ NetworkInterface* getWIFI(){
 }
 
 
-int getUNIXTime(NetworkInterface *network, int offsett){
+int getUNIXTime(NetworkInterface *network){
 
 
     nsapi_size_or_error_t result;
@@ -217,15 +217,18 @@ int getUNIXTime(NetworkInterface *network, int offsett){
         //unixtime = jsonData["unixtime"];
 
 
-        int test = jsonData["unixtime"];
+        int unixtime = jsonData["unixtime"];
+        string UNIXoffsetString = jsonData["utc_offset"];
 
-        cout << test << endl;
+        int UNIXoffset = getUNIXoffset(UNIXoffsetString);
+
+        cout << unixtime << endl;
         printf("test");
 
-        set_time(test);
+        set_time(unixtime+UNIXoffset);
 
         
-        return test;
+        return unixtime;
     
     } while (true);
 
@@ -254,9 +257,9 @@ void startupScreen(DFRobot_RGBLCD1602& lcd, float lat, float lon, char city[100]
             lcd.clear();
             lcd.home();
 
-            lcd.printf("Lat : %d", lat);
+            lcd.printf("Lat : %.4f", lat);
             lcd.setCursor(0, 1);
-            lcd.printf("Long: %d", lon);
+            lcd.printf("Long: %.4f", lon);
             ThisThread::sleep_for(10s);
 
 
@@ -273,4 +276,33 @@ void startupScreen(DFRobot_RGBLCD1602& lcd, float lat, float lon, char city[100]
 
 
             return;
+}
+
+
+int getUNIXoffset(string offsetString){
+    int offset;
+
+
+
+    
+
+    // Extract the sign
+    char sign = offsetString[0];
+
+    // Extract the hours and minutes as integers
+    int hours = std::atoi(offsetString.substr(1, 2).c_str());
+    int minutes = std::atoi(offsetString.substr(4, 2).c_str());
+
+    // Convert hours and minutes to seconds
+    offset = (hours * 3600) + (minutes * 60);
+
+    // Adjust the sign
+    if (sign == '-') {
+        offset = -offset;
+    }
+
+    
+
+
+    return offset;
 }

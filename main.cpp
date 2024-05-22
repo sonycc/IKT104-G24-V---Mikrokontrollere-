@@ -11,6 +11,7 @@
 #include "mbed.h"
 #include <cstdio>
 #include <iostream>
+#include <string>
 
 
 
@@ -45,7 +46,6 @@ PwmOut speaker(D0);
 
 
 int unix;               //working
-int offset;             
 float latitude;         //working
 float longditude;       //working
 char city[100];         //wokring
@@ -85,10 +85,13 @@ int main()
             }
             else {
                 printf("ERROR READING LATITUDE AS A FLOAT");
+            }									
+            if (jsonData["lon"].is_number_float()) {
+                longditude = jsonData["lon"];
             }
-
-
-            longditude = jsonData["lon"];
+            else {
+                printf("ERROR READING LONGDITUDE AS A FLOAT");
+            }
 
             //get the city as a string out from the json then into a char buffer
             string cityStr = jsonData["city"];  // Extract the std::string from the JSON data
@@ -104,7 +107,7 @@ int main()
             }
 
             //get unix time
-            unix = getUNIXTime(network, offset);
+            unix = getUNIXTime(network);
             //int to string
 
 
@@ -179,7 +182,7 @@ int main()
             lcd.display();  // Turn on the LCD display
             lcd.clear();  // Clear any pre-existing data on the display
 
-            getUNIXTime(network, offset);  // Update system time from IP-API
+            getUNIXTime(network);  // Update system time from IP-API
 
             while (true) {
                 time_t now = time(NULL);  // Get the current time

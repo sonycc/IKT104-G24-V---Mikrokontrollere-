@@ -14,7 +14,7 @@
 #include <string>
 
 
-int getUNIXTime(NetworkInterface *network, int offset);
+int getUNIXTime(NetworkInterface *network);
 
 int getUNIXoffset(string offsetString);
 
