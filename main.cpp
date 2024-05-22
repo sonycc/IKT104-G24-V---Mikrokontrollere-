@@ -37,33 +37,10 @@ DFRobot_RGBLCD1602 lcd(&lcdI2C);
 #include "weather.h"
 #include "temphum.h"
 
+#include "helperFuncs.h"
+#include "buttonFuncs.h"
+
 PwmOut speaker(D0);
-
-
-// Init functions
-void setbuttonUP();
-void setbuttonDOWN();
-void setbuttonLEFT();
-void setbuttonRIGHT();
-void setbuttonSWAP();
-
-
-
-//set up the interupt buttons
-InterruptIn upButton(D1, PullDown);  
-InterruptIn downButton(D2, PullDown);  
-InterruptIn leftButton(D4, PullDown); 
-InterruptIn rightButton(D5, PullDown);
-//swap screen button
-InterruptIn screenButton(BUTTON1, PullUp);      //needs to be pullup for god knows why.
-
-volatile bool buttonUP;
-volatile bool buttonDOWN;
-volatile bool buttonLEFT;
-volatile bool buttonRIGHT;
-volatile bool buttonSWAP;
-
-
 
 
 
@@ -75,35 +52,9 @@ char city[100];         //wokring
 
 Alarm *alarm;  // Global pointer to Alarm object
 
-void setbuttonUP() {
-    buttonUP = true;
-    alarm->buttonUP = true;  // Update the flag in the Alarm object
-}
-void setbuttonDOWN() {
-    buttonDOWN = true;
-    alarm->buttonDOWN = true;  // Update the flag in the Alarm object
-}
-void setbuttonLEFT() {
-    buttonLEFT = true;
-    alarm->buttonLEFT = true;  // Update the flag in the Alarm object
-}
-void setbuttonRIGHT() {
-    buttonRIGHT = true;
-    alarm->buttonRIGHT = true;  // Update the flag in the Alarm object
-}
-void setbuttonSWAP() {
-    buttonSWAP = true;
-}
 
-    enum Screen {
-        BOOT_SCREEN,
-        CLOCK_SCREEN,
-        ALARM_SCREEN,
-        TEMPHUM_SCREEN,
-        WEATHER_SCREEN,
-        CITY_INPUT_SCREEN,
-        NEWSFEED_SCREEN
-    } screen;
+
+
 
 
 
@@ -112,13 +63,6 @@ int main()
     bool loop = false;
     int test = 2;
 
-
-    
-    upButton.rise(&setbuttonUP);
-    downButton.rise(&setbuttonDOWN);
-    leftButton.rise(&setbuttonLEFT);
-    rightButton.rise(&setbuttonRIGHT);
-    screenButton.fall(&setbuttonSWAP);
 
 
     do {
@@ -294,14 +238,6 @@ int main()
 
     } while(loop);
 
-
-    /*
-    setButton.rise(&setAlarm);
-    incHourButton.rise(&incrementHour);
-    incMinuteButton.rise(&incrementMinute);
-
-     alarmTicker.attach(&checkAlarm, 60.0);
-    */
      
 
 }
