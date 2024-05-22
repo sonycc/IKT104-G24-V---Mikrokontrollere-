@@ -14,17 +14,16 @@ public:
     void muteAlarm();
     void updateDisplay();
     void checkAlarm();
+    void soundAlarm();
     void handleButtonPresses();
     void setActive();
 
-    volatile bool buttonUP = false;
-    volatile bool buttonDOWN = false;
-    volatile bool buttonLEFT = false;
-    volatile bool buttonRIGHT = false;
+    volatile bool buttonUP;
+    volatile bool buttonDOWN;
+    volatile bool buttonLEFT;
+    volatile bool buttonRIGHT;
 
 private:
-    void soundAlarm();
-
     PwmOut *speaker;
     DFRobot_RGBLCD1602 &lcd;
     Thread thread;
@@ -43,9 +42,9 @@ private:
     enum State {
         SET_HOUR,
         SET_MINUTE,
-        ENABLE_DISABLE,
-        SNOOZE
+        ENABLE_DISABLE
     } state;
+
 };
 
 #endif // ALARM_H
