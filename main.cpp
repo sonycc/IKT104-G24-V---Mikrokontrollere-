@@ -37,38 +37,81 @@ DFRobot_RGBLCD1602 lcd(&lcdI2C);
 #include "weather.h"
 #include "temphum.h"
 
-
-
-
-InterruptIn upButton(D1);  
-InterruptIn downButton(D2);  
-InterruptIn rightButton(D4); 
-InterruptIn leftButton(D5);
-
-
-InterruptIn screenButton(BUTTON1);  
-
-
 PwmOut speaker(D0);
 
 
-
-int unix;
-char unixString[15];
-float latitude;
-float longditude;
-
-char city[100];
-
+// Init functions
+void setbuttonUP();
+void setbuttonDOWN();
+void setbuttonLEFT();
+void setbuttonRIGHT();
+void setbuttonSWAP();
 
 
 
+//set up the interupt buttons
+InterruptIn upButton(D1, PullDown);  
+InterruptIn downButton(D2, PullDown);  
+InterruptIn leftButton(D4, PullDown); 
+InterruptIn rightButton(D5, PullDown);
+//swap screen button
+InterruptIn screenButton(BUTTON1, PullUp);      //needs to be pullup for god knows why.
+
+volatile bool buttonUP;
+volatile bool buttonDOWN;
+volatile bool buttonLEFT;
+volatile bool buttonRIGHT;
+volatile bool buttonSWAP;
+
+
+
+
+
+int unix;               //working
+char unixString[15];    //working
+float latitude;         //semi, to float not 100%
+float longditude;       //semi, to float not 100%
+char city[100];         //wokring
+
+Alarm *alarm;  // Global pointer to Alarm object
+
+void setbuttonUP() {
+    buttonUP = true;
+    alarm->buttonUP = true;  // Update the flag in the Alarm object
+}
+void setbuttonDOWN() {
+    buttonDOWN = true;
+    alarm->buttonDOWN = true;  // Update the flag in the Alarm object
+}
+void setbuttonLEFT() {
+    buttonLEFT = true;
+    alarm->buttonLEFT = true;  // Update the flag in the Alarm object
+}
+void setbuttonRIGHT() {
+    buttonRIGHT = true;
+    alarm->buttonRIGHT = true;  // Update the flag in the Alarm object
+}
+void setbuttonSWAP() {
+    buttonSWAP = true;
+}
 
 
 
 
 int main()
 {
+    bool loop = false;
+    int test = 2;
+
+
+    
+    upButton.rise(&setbuttonUP);
+    downButton.rise(&setbuttonDOWN);
+    leftButton.rise(&setbuttonLEFT);
+    rightButton.rise(&setbuttonRIGHT);
+    screenButton.fall(&setbuttonSWAP);
+
+
     do {
 
         lcd.init();
@@ -77,7 +120,6 @@ int main()
 
         NetworkInterface *network = getWIFI();
 
-        int test = 3;
 
 
         //Vanlig Main
@@ -157,30 +199,47 @@ int main()
 
         //test sondre
         if (test == 1){
-
-
-
-
-            /*
-
-            */
+            while (true) {
+                if (buttonUP) {
+                buttonUP = false;
+                printf("buttonUP\n");
+                }
+                if (buttonDOWN) {
+                buttonDOWN = false;
+                printf("buttonDOWN\n");
+                }
+                if (buttonLEFT) {
+                buttonLEFT = false;
+                printf("buttonLEFT\n");
+                }
+                if (buttonRIGHT) {
+                buttonRIGHT = false;
+                printf("buttonRIGHT\n");
+                }
+                if (buttonSWAP) {
+                buttonSWAP = false;
+                printf("buttonSWAP\n");
+                }
+            }
         }
 
         //test arne
-        if (test == 2) {
-            Alarm alarm(&speaker, lcd);
+         if (test == 2) {
+            Alarm alarmObject(&speaker, lcd);
+            alarm = &alarmObject;
 
             // Simulate setting the alarm time to 07:30
-            alarm.setAlarm(7, 30);
+            alarm->setAlarm(7, 30);
 
             // Simulate enabling the alarm
-            alarm.enableAlarm();
+            alarm->enableAlarm();
 
             // Update display to show the set alarm
-            alarm.updateDisplay();
+            alarm->updateDisplay();
 
             // Keep the system running to respond to button presses
             while (true) {
+                alarm->handleButtonPresses();
                 ThisThread::sleep_for(1s); // Sleep to save CPU resources
             }
         }
@@ -221,10 +280,10 @@ int main()
         }
 
         //printf("Test\n");
-        ThisThread::sleep_for(1s);
+        //ThisThread::sleep_for(1s);
 
 
-    } while(false);
+    } while(loop);
 
 
     /*
@@ -237,5 +296,4 @@ int main()
      
 
 }
-
 
