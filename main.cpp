@@ -11,6 +11,7 @@
 #include "mbed.h"
 #include <cstdio>
 #include <iostream>
+#include <string>
 
 
 
@@ -45,8 +46,8 @@ PwmOut speaker(D0);
 
 
 int unix;               //working
-float latitude;         //semi, to float not 100%
-float longditude;       //semi, to float not 100%
+float latitude;         //working
+float longditude;       //working
 char city[100];         //wokring
 
 Alarm *alarm;  // Global pointer to Alarm object
@@ -57,7 +58,7 @@ Alarm *alarm;  // Global pointer to Alarm object
 int main()
 {
     bool loop = false;
-    int test = 0;
+    int test = 3;
 
 
 
@@ -84,10 +85,13 @@ int main()
             }
             else {
                 printf("ERROR READING LATITUDE AS A FLOAT");
+            }									
+            if (jsonData["lon"].is_number_float()) {
+                longditude = jsonData["lon"];
             }
-
-
-            longditude = jsonData["lon"];
+            else {
+                printf("ERROR READING LONGDITUDE AS A FLOAT");
+            }
 
             //get the city as a string out from the json then into a char buffer
             string cityStr = jsonData["city"];  // Extract the std::string from the JSON data
@@ -107,6 +111,9 @@ int main()
             //int to string
 
 
+            startupScreen(lcd, latitude, longditude, city, unix);
+
+            basicClock(lcd);
 
 
 
@@ -161,8 +168,9 @@ int main()
         }
 
         //test knut
-        if (test == 3){
-            json jsonData = getNewsFeed(network);
+         if (test == 3) {
+
+        fetchRSS(network, lcd);
 
         }
 

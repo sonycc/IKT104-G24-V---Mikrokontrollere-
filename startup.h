@@ -16,6 +16,8 @@
 
 int getUNIXTime(NetworkInterface *network);
 
+int getUNIXoffset(string offsetString);
+
 NetworkInterface* getWIFI();
 
 void startupScreen(DFRobot_RGBLCD1602& lcd, float lat, float lon, char city[100], int unix);

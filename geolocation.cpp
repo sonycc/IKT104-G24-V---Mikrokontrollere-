@@ -140,6 +140,9 @@ json GetInitialInformation(NetworkInterface *network){
         // Take a look at the complete response, but before doing
         // so make sure we have a null-terminated string
         http_response[received_bytes] = '\0';
+
+
+
         printf("\nThe complete HTTP GET response:\n%s\n", http_response);
 
 
@@ -151,7 +154,10 @@ json GetInitialInformation(NetworkInterface *network){
     }
 
     // Parse JSON content
+
+
         json jsonData = json::parse(json_start);
+
 
 
         //network->disconnect();
