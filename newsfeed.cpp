@@ -3,159 +3,139 @@
 #include <cstdio>
 #include "json.hpp"
 #include "newsfeed.h"
+#include "DFRobot_RGBLCD1602.h"
+#include "tinyxml2.h"
 
-using json = nlohmann::json;
 
-json getNewsFeed(NetworkInterface *network){
 
+json getNewsFeed(NetworkInterface *network) {
     nsapi_size_or_error_t result;
     SocketAddress address;
 
+    TCPSocket socket;
 
-    do {
+    socket.set_timeout(500);
+    result = socket.open(network);
 
-        TCPSocket socket;
-    
+    if (result != NSAPI_ERROR_OK) {
+        printf("Failed to open TCPSocket: %d\n", result);
+        return json();
+    }
 
-        // Configure timeout on socket receive
-        // (returns NSAPI_ERROR_WOULD_BLOCK on timeout)
-        socket.set_timeout(500);
+    const char host[] = "feeds.bbci.co.uk";
+    result = network->gethostbyname(host, &address);
 
-        result = socket.open(network);
+    if (result != NSAPI_ERROR_OK) {
+        printf("Failed to get IP address of host %s: %d\n", host, result);
+        return json();
+    }
 
-        if (result != NSAPI_ERROR_OK) {
-            printf("Failed to open TCPSocket: %d\n", result);
-            continue;
-        }
+    printf("IP address of server %s is %s\n", host, address.get_ip_address());
+    address.set_port(80);
 
-        const char host[] = "newsapi.org";
-        result = network->gethostbyname(host, &address);
+    result = socket.connect(address);
 
-        if (result != NSAPI_ERROR_OK) {
-            printf("Failed to get IP address of host %s: %d\n", host, result);
-            continue;
-        }
+    if (result != NSAPI_ERROR_OK) {
+        printf("Failed to connect to server at %s: %d\n", host, result);
+        return json();
+    }
 
-        printf("IP address of server %s is %s\n", host, address.get_ip_address());
+    printf("Successfully connected to server %s\n", host);
 
-        // Set server TCP port number
-        address.set_port(80);
+    const char http_request[] = "GET /news/world/rss.xml HTTP/1.1\r\n"
+                                "Host: feeds.bbci.co.uk\r\n"
+                                "User-Agent: Mozilla/5.0\r\n"
+                                "Connection: close\r\n"
+                                "\r\n";
 
-        // Connect to server at the given address
-        result = socket.connect(address);
+    nsapi_size_t bytes_to_send = strlen(http_request);
+    nsapi_size_or_error_t sent_bytes = 0;
 
-        // Check result
-        if (result != NSAPI_ERROR_OK) {
-            printf("Failed to connect to server at %s: %d\n", host, result);
-            continue;
-        }
+    printf("\nSending message: \n%s", http_request);
 
-        printf("Successfully connected to server %s\n", host);
-
-        // Create HTTP request
-        const char http_request[] = "GET /v2/top-headlines?country=us&pageSize=1&apiKey=5dba11ecd00f46e4b4a7f193b64d1d93 HTTP/1.1\r\n"
-                                    "Host: newsapi.org\r\n"
-                                    "User-Agent: Mozilla/5.0\r\n"
-                                    "Connection: close\r\n"
-                                    "\r\n";
-
-        // The request might not be fully sent in one go,
-        // so keep track of how much we have sent
-        nsapi_size_t bytes_to_send = strlen(http_request);
-        nsapi_size_or_error_t sent_bytes = 0;
-
-        printf("\nSending message: \n%s", http_request);
-
-        // Loop as long as there are more data to send
-        while (bytes_to_send) {
-            // Try to send the remaining data.
-            // send() returns how many bytes were actually sent
-            sent_bytes = socket.send(http_request + sent_bytes, bytes_to_send);
-
-            if (sent_bytes < 0) {
-                // Negative return values from send() are errors
-                break;
-            } else {
-                printf("Sent %d bytes\n", sent_bytes);
-            }
-
-            bytes_to_send -= sent_bytes;
-        }
+    while (bytes_to_send) {
+        sent_bytes = socket.send(http_request + sent_bytes, bytes_to_send);
 
         if (sent_bytes < 0) {
             printf("Failed to send HTTP request: %d\n", sent_bytes);
-            continue;
+            return json();
+        } else {
+            printf("Sent %d bytes\n", sent_bytes);
         }
 
-        printf("Complete message sent\n");
+        bytes_to_send -= sent_bytes;
+    }
 
-        // Define excpected maximum size of HTTP response
-        static constexpr size_t HTTP_RESPONSE_BUF_SIZE = 20000;
+    printf("Complete message sent\n");
 
-        // The respone needs to be stored in memory. The memory object is called a
-        // buffer. If you make this buffer static it will be placed in bss (memory
-        // for global and static variables) and won't use the main thread stack
-        // memory
-        static char http_response[HTTP_RESPONSE_BUF_SIZE + 1]; // Plus 1 for '\0'
+    static constexpr size_t HTTP_RESPONSE_BUF_SIZE = 20000;
+    static char http_response[HTTP_RESPONSE_BUF_SIZE + 1];
 
-        // Nullify response buffer
-        memset(http_response, 0, sizeof(http_response));
+    memset(http_response, 0, sizeof(http_response));
 
-        nsapi_size_t remaining_bytes = HTTP_RESPONSE_BUF_SIZE;
-        nsapi_size_or_error_t received_bytes = 0;
+    nsapi_size_t remaining_bytes = HTTP_RESPONSE_BUF_SIZE;
+    nsapi_size_or_error_t received_bytes = 0;
 
-        // Loop as long as there are more data to read,
-        // we might not read all in one call to recv()
-        while (remaining_bytes > 0) {
-            nsapi_size_or_error_t result =
-                socket.recv(http_response + received_bytes, remaining_bytes);
+    while (remaining_bytes > 0) {
+        nsapi_size_or_error_t result = socket.recv(http_response + received_bytes, remaining_bytes);
 
-            // Negative return values from recv() are errors
-            if (result < 0) {
-                received_bytes = result;
-                break;
-            } else {
-                printf("Received %d bytes\n", result);
-            }
-
-            // If the result is 0 there are no more bytes to read
-            if (result == 0) {
-                break;
-            }
-
-            received_bytes += result;
-            remaining_bytes -= result;
+        if (result < 0) {
+            printf("Failed to read the HTTP response: %d\n", result);
+            return json();
+        } else {
+            printf("Received %d bytes\n", result);
         }
 
-        if (received_bytes < 0) {
-            printf("Failed to read the HTTP response: %d\n", received_bytes);
-            continue;
+        if (result == 0) {
+            break;
         }
 
-        printf("\nReceived %d bytes with HTTP status code: %.*s\n", received_bytes,
-            strstr(http_response, "\n") - http_response, http_response);
+        received_bytes += result;
+        remaining_bytes -= result;
+    }
 
-        // Take a look at the complete response, but before doing
-        // so make sure we have a null-terminated string
-        http_response[received_bytes] = '\0';
-        printf("\nThe complete HTTP GET response:\n%s\n", http_response);
+    printf("\nReceived %d bytes with HTTP status code: %.*s\n\n", received_bytes,
+           strstr(http_response, "\n") - http_response, http_response);
 
+    http_response[received_bytes] = '\0';
+    //printf("\nThe complete HTTP GET response:\n%s\n", http_response);
 
-            // Find the position where the JSON content starts
-    char* json_start = strstr(http_response, "{\"status");
+    char *json_start = strstr(http_response, "{\"status");
     if (json_start == nullptr) {
         printf("JSON content not found in the HTTP response\n");
         return json();
     }
 
+    json jsonData = json::parse(json_start);
+    return jsonData;
+}
 
+void printTitles(const json &jsonData, DFRobot_RGBLCD1602& lcd) {
+    if (jsonData.contains("articles")) {
+        for (const auto &article : jsonData["articles"]) {
+            if (article.contains("title")) {
+                std::string title = article["title"].get<std::string>();
+                printf("%s\n\n", title.c_str());
 
-    // Parse JSON content
-        json jsonData = json::parse(json_start);
-        return jsonData;
+                lcd.clear();
+                lcd.init();
+                lcd.display();
 
-    } while (true);
+                // Display the first 16 characters of the title
+                std::string displayText = title.substr(0, 16);
+                lcd.printf("%s", displayText.c_str());
+                ThisThread::sleep_for(250ms);
 
-    //need this because IDE complains sometimes and i can't be bothered to fix the while(true) right meow :3
-    return json();
+                // Scroll the title to the right
+                for (size_t i = 1; i <= title.length() - 16; ++i) {
+                    lcd.clear();
+                    displayText = title.substr(i, 16);
+                    lcd.printf("%s", displayText.c_str());
+                    ThisThread::sleep_for(250ms);
+                }
+
+                ThisThread::sleep_for(1s);
+            }
+        }
+    }
 }
