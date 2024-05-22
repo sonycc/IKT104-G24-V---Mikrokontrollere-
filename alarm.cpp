@@ -4,11 +4,20 @@
 using namespace std::chrono_literals;
 
 Alarm::Alarm(PwmOut *speaker, DFRobot_RGBLCD1602 &lcd)
-    : speaker(speaker), lcd(lcd), alarmSet(false), alarmActive(false), alarmSnoozed(false), state(SET_HOUR),
-      buttonUP(false), buttonDOWN(false), buttonLEFT(false), buttonRIGHT(false) {
+    : speaker(speaker),
+    lcd(lcd),
+    alarmSet(false),
+    alarmActive(false),
+    alarmSnoozed(false),
+    state(SET_HOUR),
+    buttonUP(false),
+    buttonDOWN(false),
+    buttonLEFT(false),
+    buttonRIGHT(false)
+    {
     thread.start(callback(&queue, &EventQueue::dispatch_forever));
     queue.call_every(1s, callback(this, &Alarm::checkAlarm));
-}
+    }
 
 void Alarm::setAlarm(int hour, int minute) {
     alarmHour = hour;
