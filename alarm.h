@@ -32,8 +32,10 @@ private:
 
     int alarmHour;
     int alarmMinute;
+    time_t alarmTime;
     bool alarmSet;
     bool alarmActive;
+    bool alarmSounding;
     bool alarmSnoozed;
 
     Timer alarmTimer;

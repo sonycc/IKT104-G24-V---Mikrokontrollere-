@@ -3,7 +3,7 @@
 #include "ostream"
 #include "iostream"
 
-//test
+
 
 using namespace std::chrono_literals;
 
@@ -111,6 +111,7 @@ void Alarm::updateDisplay() {
 }
 
 void Alarm::soundAlarm() {
+    
     speaker->write(0.5f); // Sound the alarm
     wait_us(100000);
     speaker->write(0.0f);
@@ -145,23 +146,12 @@ void Alarm::checkAlarm() {
 void Alarm::handleButtonPresses() {
     if (buttonUP) {
         buttonUP = false;
-
-        if (alarmSounding) {
-            if (alarmActive) {
-                snoozeAlarm();
-            }
-        }else {
-            if (state == SET_HOUR) {
-                alarmHour = (alarmHour + 1) % 24;
-            } else if (state == SET_MINUTE) {
-                alarmMinute = (alarmMinute + 1) % 60;
-            } else if (state == ENABLE_DISABLE) {
-                alarmActive = !alarmActive;
-            }
-            updateDisplay();
-
+        if (state == SET_HOUR) {
+            alarmHour = (alarmHour + 1) % 24;
+        } else if (state == SET_MINUTE) {
+            alarmMinute = (alarmMinute + 1) % 60;
         }
-
+        updateDisplay();
     }
     if (buttonDOWN) {
         buttonDOWN = false;
@@ -174,35 +164,24 @@ void Alarm::handleButtonPresses() {
     }
     if (buttonRIGHT) {
         buttonRIGHT = false;
-
-        if (alarmSounding) {
-                muteAlarm();
-        }else {
-            if (!alarmActive) {
-                if (state == SET_HOUR) {
-                    state = SET_MINUTE;
-                } else if (state == SET_MINUTE) {
-                    state = ENABLE_DISABLE;
-                    setAlarm(alarmHour, alarmMinute);
-                } else if (state == ENABLE_DISABLE) {
-                    enableAlarm();
-                }
-            }
+        if (state == SET_HOUR) {
+            state = SET_MINUTE;
+        } else if (state == SET_MINUTE) {
+            state = ENABLE_DISABLE;
+            setAlarm(alarmHour, alarmMinute);  // Set alarm when moving to ENABLE_DISABLE state
+        } else if (state == ENABLE_DISABLE) {
+            enableAlarm();
         }
-
-
+        updateDisplay();  
     }
     if (buttonLEFT) {
         buttonLEFT = false;
-        if (!alarmActive) {
-            if (state == ENABLE_DISABLE) {
-                state = SET_MINUTE;
-                disableAlarm();
-            } else if (state == SET_MINUTE) {
-                state = SET_HOUR;
-            } else if (state == SET_HOUR) {
-                enableAlarm();
-            }
+        if (state == ENABLE_DISABLE) {
+            state = SET_MINUTE;
+            disableAlarm();
+        } else if (state == SET_MINUTE) {
+            state = SET_HOUR;
         }
+        updateDisplay();
     }
 }
