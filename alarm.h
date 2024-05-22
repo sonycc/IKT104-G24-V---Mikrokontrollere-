@@ -1,19 +1,8 @@
-/* mbed Microcontroller Library
- * Copyright (c) 2019 ARM Limited
- * SPDX-License-Identifier: Apache-2.0
-
-
-    * @file main.cpp
-    * @author SondreKK
-
- */
-
 #ifndef ALARM_H
 #define ALARM_H
 
 #include "mbed.h"
 #include "DFRobot_RGBLCD1602.h"
-#include "startup.h"
 
 class Alarm {
 public:
@@ -26,8 +15,7 @@ public:
     void updateDisplay();
     void checkAlarm();
     void handleButtonPresses();
-
-    void soundAlarm();
+    void setActive();
 
     volatile bool buttonUP;
     volatile bool buttonDOWN;
@@ -35,6 +23,7 @@ public:
     volatile bool buttonRIGHT;
 
 private:
+    void soundAlarm();
 
     PwmOut *speaker;
     DFRobot_RGBLCD1602 &lcd;
@@ -43,10 +32,8 @@ private:
 
     int alarmHour;
     int alarmMinute;
-    time_t alarmTime;
     bool alarmSet;
     bool alarmActive;
-    bool alarmSounding;
     bool alarmSnoozed;
 
     Timer alarmTimer;
@@ -54,7 +41,8 @@ private:
     enum State {
         SET_HOUR,
         SET_MINUTE,
-        ENABLE_DISABLE
+        ENABLE_DISABLE,
+        SNOOZE
     } state;
 };
 
