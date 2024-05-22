@@ -95,6 +95,15 @@ void setbuttonSWAP() {
     buttonSWAP = true;
 }
 
+    enum Screen {
+        BOOT_SCREEN,
+        CLOCK_SCREEN,
+        ALARM_SCREEN,
+        TEMPHUM_SCREEN,
+        WEATHER_SCREEN,
+        CITY_INPUT_SCREEN,
+        NEWSFEED_SCREEN
+    } screen;
 
 
 

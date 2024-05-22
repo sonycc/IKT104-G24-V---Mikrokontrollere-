@@ -9,11 +9,7 @@ Alarm::Alarm(PwmOut *speaker, DFRobot_RGBLCD1602 &lcd)
     alarmSet(false),
     alarmActive(false),
     alarmSnoozed(false),
-    state(SET_HOUR),
-    buttonUP(false),
-    buttonDOWN(false),
-    buttonLEFT(false),
-    buttonRIGHT(false)
+    state(SET_HOUR)
     {
     thread.start(callback(&queue, &EventQueue::dispatch_forever));
     queue.call_every(1s, callback(this, &Alarm::checkAlarm));
@@ -60,12 +56,28 @@ void Alarm::updateDisplay() {
     } else if (alarmActive) {
         lcd.printf("Alarm (A)  ");
     } else if (alarmSet) {
-        lcd.printf("Alarm      ");
+        lcd.printf("Alarm (E)  ");
     } else {
         lcd.printf("                "); // Clear line 2
     }
     if (alarmSet) {
         lcd.printf("%02d:%02d", alarmHour, alarmMinute);
+        if (state == SET_HOUR) {
+            lcd.setCursor(12, 1);
+            lcd.cursor();
+            lcd.blink();
+        }
+        else if (state == SET_MINUTE) {
+            lcd.setCursor(15, 1);
+            lcd.cursor();
+            lcd.blink();
+
+        }
+        else if (state == ENABLE_DISABLE) {
+            lcd.setCursor(7, 1);
+            lcd.cursor();
+            lcd.blink();
+        }
     }
 }
 
@@ -105,12 +117,26 @@ void Alarm::checkAlarm() {
 void Alarm::handleButtonPresses() {
     if (buttonUP) {
         buttonUP = false;
-        if (state == SET_HOUR) {
-            alarmHour = (alarmHour + 1) % 24;
-        } else if (state == SET_MINUTE) {
-            alarmMinute = (alarmMinute + 1) % 60;
+
+        if (alarmSounding) {
+            if (alarmActive) {
+                snoozeAlarm();
+            }
+        }else {
+            if (state == SET_HOUR) {
+                alarmHour = (alarmHour + 1) % 24;
+            } else if (state == SET_MINUTE) {
+                alarmMinute = (alarmMinute + 1) % 60;
+            } else if (state == ENABLE_DISABLE) {
+                alarmActive = !alarmActive;
+            }
+            updateDisplay();
+
         }
-        updateDisplay();
+
+
+
+        
     }
     if (buttonDOWN) {
         buttonDOWN = false;
@@ -123,21 +149,35 @@ void Alarm::handleButtonPresses() {
     }
     if (buttonRIGHT) {
         buttonRIGHT = false;
-        if (state == SET_HOUR) {
-            state = SET_MINUTE;
-        } else if (state == SET_MINUTE) {
-            state = ENABLE_DISABLE;
-            setAlarm(alarmHour, alarmMinute);
-        } else if (state == ENABLE_DISABLE) {
-            enableAlarm();
+
+        if (alarmSounding) {
+                muteAlarm();
+        }else {
+            if (!alarmActive) {
+                if (state == SET_HOUR) {
+                    state = SET_MINUTE;
+                } else if (state == SET_MINUTE) {
+                    state = ENABLE_DISABLE;
+                    setAlarm(alarmHour, alarmMinute);
+                } else if (state == ENABLE_DISABLE) {
+                    enableAlarm();
+                }
+            }
         }
+
+
     }
     if (buttonLEFT) {
         buttonLEFT = false;
-        if (alarmActive) {
-            snoozeAlarm();
-        } else {
-            muteAlarm();
+        if (!alarmActive) {
+            if (state == ENABLE_DISABLE) {
+                state = SET_MINUTE;
+                disableAlarm();
+            } else if (state == SET_MINUTE) {
+                state = SET_HOUR;
+            } else if (state == SET_HOUR) {
+                enableAlarm();
+            }
         }
     }
 }

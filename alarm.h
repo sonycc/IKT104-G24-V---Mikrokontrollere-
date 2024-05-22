@@ -44,6 +44,7 @@ private:
     int alarmMinute;
     bool alarmSet;
     bool alarmActive;
+    bool alarmSounding;
     bool alarmSnoozed;
 
     Timer alarmTimer;
