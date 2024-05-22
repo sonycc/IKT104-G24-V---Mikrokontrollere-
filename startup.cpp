@@ -260,7 +260,7 @@ void startupScreen(DFRobot_RGBLCD1602& lcd, float lat, float lon, char city[100]
             lcd.printf("Lat : %.4f", lat);
             lcd.setCursor(0, 1);
             lcd.printf("Long: %.4f", lon);
-            ThisThread::sleep_for(10s);
+            ThisThread::sleep_for(2s);
 
 
             //reset the display and display the city

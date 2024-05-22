@@ -111,6 +111,9 @@ int main()
             //int to string
 
 
+            startupScreen(lcd, latitude, longditude, city, unix);
+
+            basicClock(lcd);
 
 
 
