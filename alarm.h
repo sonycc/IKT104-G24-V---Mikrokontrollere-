@@ -29,10 +29,10 @@ public:
 
     void soundAlarm();
 
-    volatile bool buttonUP;
-    volatile bool buttonDOWN;
-    volatile bool buttonLEFT;
-    volatile bool buttonRIGHT;
+    volatile bool buttonUP = false;
+    volatile bool buttonDOWN = false;
+    volatile bool buttonLEFT = false;
+    volatile bool buttonRIGHT = false;
 
 private:
 

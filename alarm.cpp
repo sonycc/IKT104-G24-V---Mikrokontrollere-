@@ -1,5 +1,7 @@
 #include "alarm.h"
 #include <chrono>
+#include "ostream"
+#include "iostream"
 
 using namespace std::chrono_literals;
 
@@ -16,14 +18,23 @@ Alarm::Alarm(PwmOut *speaker, DFRobot_RGBLCD1602 &lcd)
     }
 
 void Alarm::setAlarm(int hour, int minute) {
+    alarmHour = hour;
+    alarmMinute = minute;
+
+
     struct tm alarm_tm = {};
     time_t now = time(NULL);
     alarm_tm = *localtime(&now);
     alarm_tm.tm_hour = hour;
     alarm_tm.tm_min = minute;
+    alarm_tm.tm_sec = 0;
 
     //convert alarm time to UNIX timestamp
     alarmTime = mktime(&alarm_tm);
+
+    std::cout << "Current time: " << now << " (" << ctime(&now) << ")";
+    std::cout << "Alarm time: " << alarmTime << " (" << ctime(&alarmTime) << ")";
+
 
 
     alarmSet = true;
@@ -58,9 +69,7 @@ void Alarm::muteAlarm() {
 }
 
 void Alarm::updateDisplay() {
-    
     time_t now = time(NULL);
-
     struct tm *now_tm = localtime(&now);
 
     lcd.setCursor(0, 0);
@@ -110,8 +119,7 @@ void Alarm::checkAlarm() {
     time_t now = time(NULL);
    
 
-    if (alarmSet && now >= alarmTime) {
-        alarmActive = true;
+    if (alarmSet && now >= alarmTime && !alarmActive) {
         alarmTimer.start();
         updateDisplay();
         soundAlarm();
@@ -152,9 +160,6 @@ void Alarm::handleButtonPresses() {
 
         }
 
-
-
-        
     }
     if (buttonDOWN) {
         buttonDOWN = false;
