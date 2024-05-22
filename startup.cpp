@@ -68,7 +68,7 @@ NetworkInterface* getWIFI(){
 }
 
 
-int getUNIXTime(NetworkInterface *network){
+int getUNIXTime(NetworkInterface *network, int offsett){
 
 
     nsapi_size_or_error_t result;

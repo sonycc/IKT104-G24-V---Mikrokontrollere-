@@ -45,8 +45,9 @@ PwmOut speaker(D0);
 
 
 int unix;               //working
-float latitude;         //semi, to float not 100%
-float longditude;       //semi, to float not 100%
+int offset;             
+float latitude;         //working
+float longditude;       //working
 char city[100];         //wokring
 
 Alarm *alarm;  // Global pointer to Alarm object
@@ -103,7 +104,7 @@ int main()
             }
 
             //get unix time
-            unix = getUNIXTime(network);
+            unix = getUNIXTime(network, offset);
             //int to string
 
 
@@ -178,7 +179,7 @@ int main()
             lcd.display();  // Turn on the LCD display
             lcd.clear();  // Clear any pre-existing data on the display
 
-            getUNIXTime(network);  // Update system time from IP-API
+            getUNIXTime(network, offset);  // Update system time from IP-API
 
             while (true) {
                 time_t now = time(NULL);  // Get the current time
