@@ -1,13 +1,3 @@
-/* mbed Microcontroller Library
- * Copyright (c) 2019 ARM Limited
- * SPDX-License-Identifier: Apache-2.0
-
-
-    * @file main.cpp
-    * @author SondreKK
-
- */
-
 #ifndef ALARM_H
 #define ALARM_H
 
@@ -24,9 +14,9 @@ public:
     void muteAlarm();
     void updateDisplay();
     void checkAlarm();
-    void handleButtonPresses();
-
     void soundAlarm();
+    void handleButtonPresses();
+    void setActive();
 
     volatile bool buttonUP;
     volatile bool buttonDOWN;
@@ -34,7 +24,6 @@ public:
     volatile bool buttonRIGHT;
 
 private:
-
     PwmOut *speaker;
     DFRobot_RGBLCD1602 &lcd;
     Thread thread;
@@ -42,6 +31,7 @@ private:
 
     int alarmHour;
     int alarmMinute;
+    time_t alarmTime;
     bool alarmSet;
     bool alarmActive;
     bool alarmSounding;
@@ -54,6 +44,7 @@ private:
         SET_MINUTE,
         ENABLE_DISABLE
     } state;
+
 };
 
 #endif // ALARM_H
