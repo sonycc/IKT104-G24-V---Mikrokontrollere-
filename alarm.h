@@ -33,6 +33,7 @@ private:
     int alarmMinute;
     time_t alarmTime;
     bool alarmSet;
+    bool alarmEnabled;  // New flag to indicate if the alarm is enabled
     bool alarmActive;
     bool alarmSnoozed;
 
@@ -42,7 +43,7 @@ private:
     enum State {
         SET_HOUR,
         SET_MINUTE,
-        ENABLE_DISABLE,
+        SET_ENABLE_DISABLE,
         SWITCH_MODE
     } state;
 

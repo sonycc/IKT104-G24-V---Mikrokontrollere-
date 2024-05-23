@@ -10,6 +10,7 @@ Alarm::Alarm(PwmOut *speaker, DFRobot_RGBLCD1602 &lcd)
     : speaker(speaker),
       lcd(lcd),
       alarmSet(false),
+      alarmEnabled(true),
       alarmActive(false),
       alarmSnoozed(false),
       state(SWITCH_MODE),
@@ -54,12 +55,12 @@ void Alarm::setAlarm(int hour, int minute) {
 }
 
 void Alarm::enableAlarm() {
-    alarmSet = true;
+    alarmEnabled = true;
     updateDisplay();
 }
 
 void Alarm::disableAlarm() {
-    alarmSet = false;
+    alarmEnabled = false;
     lcd.setCursor(0, 1);
     lcd.printf("Disabled alarm");
 }
@@ -86,26 +87,34 @@ void Alarm::updateDisplay() {
     lcd.setCursor(0, 1);
     switch (mode) {
         case MODE_A:
-            lcd.printf("Alarm (A)  ");
+            lcd.printf("Alarm(A)    ");  //spaces to git the time in the right place
             break;
         case MODE_E:
-            lcd.printf("Alarm (E)  ");
+            lcd.printf("Alarm(E)");
+            if (alarmEnabled) {
+                lcd.printf("On");
+            } else {
+                lcd.printf("Off");
+            }
             break;
         case MODE_S:
-            lcd.printf("Alarm (S)  ");
+            lcd.printf("Alarm(S)    "); 
             break;
         case MODE_M:
-            lcd.printf("Alarm (M)  ");
+            lcd.printf("Alarm(M)    "); 
             break;
     }
     if (alarmSet) {
+        lcd.setCursor(11, 1);  // Move the cursor to position 11 on lcd
         lcd.printf("%02d:%02d", alarmHour, alarmMinute);
     }
     if (mode == MODE_E) {
         if (state == SET_HOUR) {
-            lcd.setCursor(12, 1);
+            lcd.setCursor(12, 1); 
         } else if (state == SET_MINUTE) {
-            lcd.setCursor(15, 1);
+            lcd.setCursor(15, 1); 
+        } else if (state == SET_ENABLE_DISABLE) {
+            lcd.setCursor(8, 1); // Adjust cursor position for enable/disable state
         }
         lcd.cursor();
         lcd.blink();
@@ -123,7 +132,7 @@ void Alarm::checkAlarm() {
     time_t now = time(NULL);
     struct tm *now_tm = localtime(&now);
 
-    if (alarmSet && now_tm->tm_hour == alarmHour && now_tm->tm_min == alarmMinute) {
+    if (alarmSet && alarmEnabled && now_tm->tm_hour == alarmHour && now_tm->tm_min == alarmMinute) {
         if (!alarmActive && !alarmSnoozed) {
             alarmActive = true;
             alarmTimer.start();
@@ -161,6 +170,9 @@ void Alarm::handleButtonPresses() {
             } else if (state == SET_MINUTE) {
                 alarmMinute = (alarmMinute + 1) % 60;
                 printf("Alarm %d:%d\n", alarmHour, alarmMinute);
+            } else if (state == SET_ENABLE_DISABLE) {
+                alarmEnabled = !alarmEnabled;
+                printf("Alarm enabled: %d\n", alarmEnabled);
             }
             setAlarm(alarmHour, alarmMinute);
             updateDisplay();
@@ -176,6 +188,9 @@ void Alarm::handleButtonPresses() {
             } else if (state == SET_MINUTE) {
                 alarmMinute = (alarmMinute - 1 + 60) % 60;
                 printf("Alarm %d:%d\n", alarmHour, alarmMinute);
+            } else if (state == SET_ENABLE_DISABLE) {
+                alarmEnabled = !alarmEnabled;
+                printf("Alarm enabled: %d\n", alarmEnabled);
             }
             setAlarm(alarmHour, alarmMinute);
             updateDisplay();
@@ -188,6 +203,8 @@ void Alarm::handleButtonPresses() {
             if (state == SET_HOUR) {
                 state = SET_MINUTE;
             } else if (state == SET_MINUTE) {
+                state = SET_ENABLE_DISABLE;
+            } else if (state == SET_ENABLE_DISABLE) {
                 state = SET_HOUR;
             }
         }
@@ -201,7 +218,7 @@ void Alarm::handleButtonPresses() {
         switch (mode) {
             case MODE_E:
                 setAlarm(alarmHour, alarmMinute);
-                state = SET_HOUR;  
+                state = SET_HOUR;  // Set initial state to SET_HOUR when entering MODE_E
                 break;
             case MODE_S:
                 snoozeAlarm();
