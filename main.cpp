@@ -58,9 +58,9 @@ Alarm *alarm;  // Global pointer to Alarm object
 int main()
 {
     bool loop = false;
-    int test = 3;
+    int test = 2;
 
-
+     initializeButtonInterrupts();
 
     do {
 
@@ -151,19 +151,17 @@ int main()
             Alarm alarmObject(&speaker, lcd);
             alarm = &alarmObject;
 
-            // Simulate setting the alarm time to 07:30
-            alarm->setAlarm(7, 30);
+            getUNIXTime(network);
 
-            // Simulate enabling the alarm
+            alarm->setAlarm(0, 0);
             alarm->enableAlarm();
-
-            // Update display to show the set alarm
             alarm->updateDisplay();
 
-            // Keep the system running to respond to button presses
+            initializeButtonInterrupts();
+
             while (true) {
                 alarm->handleButtonPresses();
-                ThisThread::sleep_for(1s); // Sleep to save CPU resources
+                ThisThread::sleep_for(1s);
             }
         }
 
