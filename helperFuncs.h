@@ -11,6 +11,8 @@
 #ifndef HELPERFUNCS_H
 #define HELPERFUNCS_H
 
+#include <string>
+
 
 //enum to store what screen we're on
 enum Screen {
@@ -30,5 +32,7 @@ extern Screen screen;
 //Fuunction to convert the Screen enum to a readable string, only used for debug.
 const char* screenToString(Screen screen);
 
+
+std::string weatherConditionToString(std::string condition);
 
 #endif // HELPERFUNCS_H
