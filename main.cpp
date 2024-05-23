@@ -60,7 +60,7 @@ int main()
     bool loop = false;
     int test = 2;
 
-
+     initializeButtonInterrupts();
 
     do {
 
@@ -168,7 +168,10 @@ int main()
         //test knut
          if (test == 3) {
 
-        fetchRSS(network, lcd);
+        while (true) {
+        fetchRSS(network, lcd); 
+        ThisThread::sleep_for(10000ms);//venter 10 sekund etter funksjonen er ferdig og kjører funksjonen på nytt.
+        }
 
         }
 

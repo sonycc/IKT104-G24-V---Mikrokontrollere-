@@ -3,11 +3,8 @@
 #include <cstdio>
 #include "TLSSocket.h"
 #include "DFRobot_RGBLCD1602.h"
-#include <string> // Include the string header
+#include <string>
 
-
-
-// Root CA certificate for feeds.bbci.co.uk
 const char root_ca[] = 
    "-----BEGIN CERTIFICATE-----\n"
    "MIIDAjCCAomgAwIBAgINAe5fIpVCSQX5AZGo3DAKBggqhkjOPQQDAzBQMSQwIgYD\n"
@@ -29,6 +26,8 @@ const char root_ca[] =
    "5uk4mCdW\n"
    "-----END CERTIFICATE-----\n";
 
+
+
 void fetchRSS(NetworkInterface *network, DFRobot_RGBLCD1602& lcd) {
 
     lcd.clear();
@@ -40,7 +39,7 @@ void fetchRSS(NetworkInterface *network, DFRobot_RGBLCD1602& lcd) {
     TLSSocket socket;
     socket.set_timeout(500);
 
-    // Set the root CA certificate
+  
     result = socket.set_root_ca_cert(root_ca);
     if (result != NSAPI_ERROR_OK) {
         printf("Failed to set root CA certificate: %d\n", result);
@@ -61,7 +60,7 @@ void fetchRSS(NetworkInterface *network, DFRobot_RGBLCD1602& lcd) {
     }
 
     printf("IP address of server %s is %s\n", host, address.get_ip_address());
-    address.set_port(443);  // Use port 443 for HTTPS
+    address.set_port(443);
 
     result = socket.connect(address);
     if (result != NSAPI_ERROR_OK) {
@@ -71,8 +70,7 @@ void fetchRSS(NetworkInterface *network, DFRobot_RGBLCD1602& lcd) {
 
     printf("Successfully connected to server %s\n", host);
 
-    // Now you can send your HTTP request to fetch the RSS feed
-    const char request[] = "GET /news/rss.xml HTTP/1.1\r\n"
+    const char request[] = "GET /news/world/rss.xml HTTP/1.1\r\n"
                            "Host: feeds.bbci.co.uk\r\n"
                            "Connection: close\r\n\r\n";
 
@@ -85,8 +83,8 @@ void fetchRSS(NetworkInterface *network, DFRobot_RGBLCD1602& lcd) {
 
     printf("Request sent successfully\n");
 
-    static char buffer[1024];  // Use a smaller, static buffer
-    static char response[4096];  // Static response buffer
+    static char buffer[1024]; 
+    static char response[8192];
     size_t response_len = 0;
 
     while ((result = socket.recv(buffer, sizeof(buffer) - 1)) > 0) {
@@ -105,18 +103,17 @@ void fetchRSS(NetworkInterface *network, DFRobot_RGBLCD1602& lcd) {
 
     socket.close();
 
-    std::string response_str(response, response_len);  // Assume this contains your full RSS feed
+    std::string response_str(response, response_len);
 
     lcd.clear();
     lcd.init();
 
-    // Extract and display the publisher name from the channel title
-    std::string publisherName = "BBC News";  // Default if not found
+    std::string publisherName = "BBC News"; 
     size_t channel_start = response_str.find("<channel>");
     if (channel_start != std::string::npos) {
         size_t title_start = response_str.find("<title>", channel_start);
         if (title_start != std::string::npos) {
-            title_start += 7;  // Move past the "<title>" tag
+            title_start += 7; 
             size_t title_end = response_str.find("</title>", title_start);
             if (title_end != std::string::npos) {
                 publisherName = response_str.substr(title_start, title_end - title_start);
@@ -129,41 +126,46 @@ void fetchRSS(NetworkInterface *network, DFRobot_RGBLCD1602& lcd) {
         }
     }
 
-    // Parse the RSS feed for titles and display them
     size_t item_start = 0, item_title_start, item_title_end;
-    while ((item_start = response_str.find("<item>", item_start)) != std::string::npos) {
+    int titlesDisplayed = 0; 
+    while ((item_start = response_str.find("<item>", item_start)) != std::string::npos && titlesDisplayed < 3) {
         item_title_start = response_str.find("<title>", item_start);
         if (item_title_start == std::string::npos) break;
-        item_title_start += 16;  // Move past "<title>" and CDATA if present
+        item_title_start += 7;  
+        size_t cdata_start = response_str.find("<![CDATA[", item_title_start);
+        if (cdata_start != std::string::npos && cdata_start < response_str.find("</title>", item_title_start)) {
+            item_title_start = cdata_start + 9;
+        }
         item_title_end = response_str.find("</title>", item_title_start);
         if (item_title_end == std::string::npos) break;
 
-        std::string title = response_str.substr(item_title_start, (item_title_end - item_title_start) - 3);
+        std::string title = response_str.substr(item_title_start, item_title_end - item_title_start);
+        if (cdata_start != std::string::npos) {
+            title = title.substr(0, title.find("]]>"));
+        }
         printf("%s\n", title.c_str());
 
         lcd.clear();
-        lcd.setCursor(0, 0); // Redraw the publisher name at the top
+        lcd.setCursor(0, 0);
         lcd.printf("%s", publisherName.c_str());
-        lcd.setCursor(0, 1); // Set cursor for news title below the publisher name
+        lcd.setCursor(0, 1); 
 
-        // Display the first 16 characters of the title
         std::string displayText = title.substr(0, 16);
         lcd.printf("%s", displayText.c_str());
         ThisThread::sleep_for(std::chrono::milliseconds(500));
 
-        // Scroll the title if longer than 16 characters
         for (size_t i = 1; i <= title.length() - 16; ++i) {
             lcd.clear();
-            lcd.setCursor(0, 0);  // Redraw the publisher name at the top after clearing
+            lcd.setCursor(0, 0);
             lcd.printf("%s", publisherName.c_str());
-            lcd.setCursor(0, 1);  // Ensure the text stays underneath the publisher name
+            lcd.setCursor(0, 1); 
             displayText = title.substr(i, 16);
             lcd.printf("%s", displayText.c_str());
             ThisThread::sleep_for(std::chrono::milliseconds(500));
         }
 
-        ThisThread::sleep_for(std::chrono::milliseconds(1000));  // Pause before the next title
-        item_start = item_title_end;  // Move to the next item
+        ThisThread::sleep_for(std::chrono::milliseconds(1000)); 
+        item_start = item_title_end; 
+        titlesDisplayed++;
     }
-   
 }
