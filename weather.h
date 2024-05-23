@@ -1,12 +1,20 @@
-// geolocation.h
+// weather.h
 #ifndef WEATHER_H
 #define WEATHER_H
 
 #include "DFRobot_RGBLCD1602.h"
-#include <string> 
+#include "json.hpp"
+#include "mbed.h"
+#include <iostream>
+#include <cstdio>
+#include <ostream>
+#include "helperFuncs.h"
+
+nlohmann::json getWeatherGPS(NetworkInterface *network, float latitude = 58.3405, float longditude = 8.5934);
+nlohmann::json getWeatherCity(NetworkInterface *network, char city[100]);
 
 
-std::string getWeather(float latitude = 58.3405, float longditude = 8.59343);
-void displayWeather(DFRobot_RGBLCD1602& lcd, std::string weatherMessage);
+void displayWeather(DFRobot_RGBLCD1602& lcd, nlohmann::json weatherData);
+void updateWeather(DFRobot_RGBLCD1602& lcd, nlohmann::json weatherData);
 
 #endif
