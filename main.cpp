@@ -60,7 +60,7 @@ int main()
     bool loop = false;
     int test = 2;
 
-
+     initializeButtonInterrupts();
 
     do {
 
