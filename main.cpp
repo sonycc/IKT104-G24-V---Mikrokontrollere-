@@ -58,7 +58,7 @@ Alarm *alarm;  // Global pointer to Alarm object
 int main()
 {
     bool loop = false;
-    int test = 2;
+    int test = 1;
 
      initializeButtonInterrupts();
 
@@ -122,28 +122,7 @@ int main()
 
         //test sondre
         if (test == 1){
-            while (true) {
-                if (buttonUP) {
-                buttonUP = false;
-                printf("buttonUP\n");
-                }
-                if (buttonDOWN) {
-                buttonDOWN = false;
-                printf("buttonDOWN\n");
-                }
-                if (buttonLEFT) {
-                buttonLEFT = false;
-                printf("buttonLEFT\n");
-                }
-                if (buttonRIGHT) {
-                buttonRIGHT = false;
-                printf("buttonRIGHT\n");
-                }
-                if (buttonSWAP) {
-                buttonSWAP = false;
-                printf("buttonSWAP\n");
-                }
-            }
+            json weatherData = getWeatherGPS(network);
         }
 
         //test arne
