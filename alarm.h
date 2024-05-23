@@ -34,17 +34,24 @@ private:
     time_t alarmTime;
     bool alarmSet;
     bool alarmActive;
-    bool alarmSounding;
     bool alarmSnoozed;
 
     Timer alarmTimer;
+    Timer snoozeTimer;
 
     enum State {
         SET_HOUR,
         SET_MINUTE,
-        ENABLE_DISABLE
+        ENABLE_DISABLE,
+        SWITCH_MODE
     } state;
 
+    enum Mode {
+        MODE_A,
+        MODE_E,
+        MODE_S,
+        MODE_M
+    } mode;
 };
 
 #endif // ALARM_H
