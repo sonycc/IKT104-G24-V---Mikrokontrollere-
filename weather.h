@@ -10,11 +10,11 @@
 #include <ostream>
 #include "helperFuncs.h"
 
-nlohmann::json getWeatherGPS(NetworkInterface *network, float latitude = 58.3405, float longditude = 8.5934);
+nlohmann::json getWeatherGPS(NetworkInterface *network, float lat, float lon);
 nlohmann::json getWeatherCity(NetworkInterface *network, char city[100]);
 
 
 void displayWeather(DFRobot_RGBLCD1602& lcd, nlohmann::json weatherData);
-void updateWeather(DFRobot_RGBLCD1602& lcd, nlohmann::json weatherData);
+void updateWeather(DFRobot_RGBLCD1602& lcd, NetworkInterface *network, float lat, float lon);
 
 #endif

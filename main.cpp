@@ -57,20 +57,21 @@ Alarm *alarm;  // Global pointer to Alarm object
 
 int main()
 {
+
+    lcd.init();
+    lcd.display();
+    lcd.printf("Starting upp...");
+
     bool loop = false;
     int test = 1;
 
-     initializeButtonInterrupts();
+    initializeButtonInterrupts();
+    NetworkInterface *network = getWIFI();
+    unix = getUNIXTime(network);
+
+
 
     do {
-
-        lcd.init();
-        lcd.display();
-        lcd.printf("test");
-
-        NetworkInterface *network = getWIFI();
-
-
 
         //Vanlig Main
         if (test == 0){
@@ -106,10 +107,6 @@ int main()
                 city[sizeof(city) - 1] = '\0';  // Ensure null-termination
             }
 
-            //get unix time
-            unix = getUNIXTime(network);
-            //int to string
-
 
             startupScreen(lcd, latitude, longditude, city, unix);
 
@@ -122,7 +119,10 @@ int main()
 
         //test sondre
         if (test == 1){
-            json weatherData = getWeatherGPS(network);
+
+
+
+            updateWeather(lcd, network, latitude, longditude);
         }
 
         //test arne
@@ -130,7 +130,6 @@ int main()
             Alarm alarmObject(&speaker, lcd);
             alarm = &alarmObject;
 
-            getUNIXTime(network);
 
             alarm->setAlarm(0, 0);
             alarm->enableAlarm();
@@ -165,8 +164,6 @@ int main()
             lcd.init();  // Initialize the LCD
             lcd.display();  // Turn on the LCD display
             lcd.clear();  // Clear any pre-existing data on the display
-
-            getUNIXTime(network);  // Update system time from IP-API
 
             while (true) {
                 time_t now = time(NULL);  // Get the current time
