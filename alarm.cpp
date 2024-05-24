@@ -10,7 +10,7 @@
 #include <iostream>
 
 using namespace std::chrono_literals;
-
+// Constructor for the alarm class
 Alarm::Alarm(PwmOut *speaker, DFRobot_RGBLCD1602 &lcd)
     : speaker(speaker),
       lcd(lcd),
@@ -29,7 +29,7 @@ Alarm::Alarm(PwmOut *speaker, DFRobot_RGBLCD1602 &lcd)
     queue.call_every(1s, callback(this, &Alarm::checkAlarm));
     updateDisplay();
 }
-
+// Set the alarm time
 void Alarm::setAlarm(int hour, int minute) {
     alarmHour = hour;
     alarmMinute = minute;
@@ -45,17 +45,22 @@ void Alarm::setAlarm(int hour, int minute) {
     alarm_tm->tm_min = minute;
     alarm_tm->tm_sec = 0;
     alarmTime = mktime(alarm_tm);
-
+// Print the current time and the set alarm time
     std::cout << "Current unix time: " << now << ", " << ctime(&now);
     std::cout << "Alarm unix time: " << alarmTime << ", Alarm is set to:" << alarm_tm->tm_hour << ":" << alarm_tm->tm_min << std::endl;
-
+ 
+ // Update alarm status
     alarmSet = true;
     alarmActive = false;
     alarmSnoozed = false;
+    
+    // Stop and reset the timers
     alarmTimer.stop();
     alarmTimer.reset();
     snoozeTimer.stop();
     snoozeTimer.reset();
+    
+    // Update the display
     updateDisplay();
 }
 
@@ -130,13 +135,13 @@ void Alarm::updateDisplay() {
 }
 
 void Alarm::soundAlarm() {
-    speaker->write(0.5f);
+    speaker->write(0.5f);// Turn on the speaker
 }
-
+// Check if its time to activate the alarm
 void Alarm::checkAlarm() {
     time_t now = time(NULL);
     struct tm *now_tm = localtime(&now);
-
+ // Check if the current time = the alarm time
     if (alarmSet && alarmEnabled && now_tm->tm_hour == alarmHour && now_tm->tm_min == alarmMinute) {
         if (!alarmActive && !alarmSnoozed) {
             alarmActive = true;
