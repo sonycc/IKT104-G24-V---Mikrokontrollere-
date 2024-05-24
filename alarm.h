@@ -1,3 +1,8 @@
+/**
+*@file alarm.cpp
+*@author Arne Dalene
+*/
+
 #ifndef ALARM_H
 #define ALARM_H
 
@@ -33,7 +38,7 @@ private:
     int alarmMinute;
     time_t alarmTime;
     bool alarmSet;
-    bool alarmEnabled;  // New flag to indicate if the alarm is enabled
+    bool alarmEnabled;
     bool alarmActive;
     bool alarmSnoozed;
 
@@ -46,7 +51,7 @@ private:
         SET_ENABLE_DISABLE,
         SWITCH_MODE
     } state;
-
+// modes shown on lcd
     enum Mode {
         MODE_A,
         MODE_E,
@@ -55,4 +60,4 @@ private:
     } mode;
 };
 
-#endif // ALARM_H
+#endif 

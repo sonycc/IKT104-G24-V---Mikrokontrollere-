@@ -1,3 +1,8 @@
+/**
+*@file alarm.cpp
+*@author Arne Dalene
+*/
+
 #include "alarm.h"
 #include <chrono>
 #include <ctime>
@@ -87,7 +92,7 @@ void Alarm::updateDisplay() {
     lcd.setCursor(0, 1);
     switch (mode) {
         case MODE_A:
-            lcd.printf("Alarm(A)    ");  //spaces to git the time in the right place
+            lcd.printf("Alarm(A)    ");  
             break;
         case MODE_E:
             lcd.printf("Alarm(E)");
@@ -105,16 +110,16 @@ void Alarm::updateDisplay() {
             break;
     }
     if (alarmSet) {
-        lcd.setCursor(11, 1);  // Move the cursor to position 11 on lcd
+        lcd.setCursor(11, 1); 
         lcd.printf("%02d:%02d", alarmHour, alarmMinute);
     }
     if (mode == MODE_E) {
         if (state == SET_HOUR) {
-            lcd.setCursor(12, 1); 
+            lcd.setCursor(12, 1);  // Adjust cursor position
         } else if (state == SET_MINUTE) {
             lcd.setCursor(15, 1); 
         } else if (state == SET_ENABLE_DISABLE) {
-            lcd.setCursor(8, 1); // Adjust cursor position for enable/disable state
+            lcd.setCursor(8, 1); 
         }
         lcd.cursor();
         lcd.blink();
@@ -158,7 +163,7 @@ void Alarm::checkAlarm() {
         soundAlarm();
     }
 }
-
+//handle the different buttons
 void Alarm::handleButtonPresses() {
     if (buttonUP) {
         buttonUP = false;
@@ -218,7 +223,7 @@ void Alarm::handleButtonPresses() {
         switch (mode) {
             case MODE_E:
                 setAlarm(alarmHour, alarmMinute);
-                state = SET_HOUR;  // Set initial state to SET_HOUR when entering MODE_E
+                state = SET_HOUR; 
                 break;
             case MODE_S:
                 snoozeAlarm();
