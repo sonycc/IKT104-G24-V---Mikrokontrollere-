@@ -63,7 +63,7 @@ int main()
     lcd.printf("Starting upp...");
 
     bool loop = false;
-    int test = 1;
+    int test = 4;
 
     initializeButtonInterrupts();
     NetworkInterface *network = getWIFI();
@@ -155,6 +155,17 @@ int main()
 
         //test henrik
         if (test == 4){
+
+            char city[100] = "lofthus";
+            
+       json jsonData = getCoordsFromLocation(network, city); 
+       latitude = jsonData["lat"];
+       longditude = jsonData["lon"];
+
+                   updateWeather(lcd, network, latitude, longditude);
+
+
+
 
         }
 
