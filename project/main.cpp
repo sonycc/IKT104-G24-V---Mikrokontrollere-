@@ -1,0 +1,203 @@
+/* mbed Microcontroller Library
+ * Copyright (c) 2019 ARM Limited
+ * SPDX-License-Identifier: Apache-2.0
+
+
+    * @file main.cpp
+    * @author SondreKK
+
+ */
+
+#include "mbed.h"
+#include <cstdio>
+#include <iostream>
+#include <string>
+
+
+
+
+//ip
+
+//JSON
+#include "json.hpp"
+using json = nlohmann::json;
+
+//RGB LCD
+#include "DFRobot_RGBLCD1602.h"
+I2C lcdI2C(D14, D15); 
+DFRobot_RGBLCD1602 lcd(&lcdI2C);
+
+
+
+
+#include "geolocation.h"
+#include "startup.h"
+#include "alarm.h"
+#include "clock.h"
+#include "newsfeed.h"
+#include "weather.h"
+#include "temphum.h"
+
+#include "helperFuncs.h"
+#include "buttonFuncs.h"
+
+PwmOut speaker(D0);
+
+
+
+int unix;               //working
+float latitude;         //working
+float longditude;       //working
+char city[100];         //wokring
+
+Alarm *alarm;  // Global pointer to Alarm object
+
+
+
+
+int main()
+{
+
+    lcd.init();
+    lcd.display();
+    lcd.printf("Starting upp...");
+
+    bool loop = false;
+    int test = 4;
+
+    initializeButtonInterrupts();
+    NetworkInterface *network = getWIFI();
+    unix = getUNIXTime(network);
+
+
+
+    do {
+
+        //Vanlig Main
+        if (test == 0){
+
+            json jsonData = GetInitialInformation(network);
+
+
+
+            //set lat and logn from Geolocation
+            if (jsonData["lat"].is_number_float()) {
+                latitude = jsonData["lat"];
+            }
+            else {
+                printf("ERROR READING LATITUDE AS A FLOAT");
+            }									
+            if (jsonData["lon"].is_number_float()) {
+                longditude = jsonData["lon"];
+            }
+            else {
+                printf("ERROR READING LONGDITUDE AS A FLOAT");
+            }
+
+            //get the city as a string out from the json then into a char buffer
+            string cityStr = jsonData["city"];  // Extract the std::string from the JSON data
+
+            // Ensure the string is not longer than the char array
+            if (cityStr.length() < sizeof(city)) {
+                strcpy(city, cityStr.c_str());  // Copy the content to the char array
+            }
+            else {
+                // Trunkate the city name. (realistically we can't display more than 15 characters anyway. might add a strolling loop on longer names)
+                cityStr.copy(city, sizeof(city) - 1);  // Copy up to the size of the array
+                city[sizeof(city) - 1] = '\0';  // Ensure null-termination
+            }
+
+
+            startupScreen(lcd, latitude, longditude, city, unix);
+
+            basicClock(lcd);
+
+
+
+
+        }
+
+        //test sondre
+        if (test == 1){
+
+
+
+            updateWeather(lcd, network, latitude, longditude);
+        }
+
+        //test arne
+         if (test == 2) {
+            Alarm alarmObject(&speaker, lcd);
+            alarm = &alarmObject;
+
+
+            alarm->setAlarm(0, 0);
+            alarm->enableAlarm();
+            alarm->updateDisplay();
+
+            initializeButtonInterrupts();
+
+            while (true) {
+                alarm->handleButtonPresses();
+                ThisThread::sleep_for(1s);
+            }
+        }
+
+        //test knut
+         if (test == 3) {
+
+        while (true) {
+        fetchRSS(network, lcd); 
+        ThisThread::sleep_for(10000ms);//venter 10 sekund etter funksjonen er ferdig og kjører funksjonen på nytt.
+        }
+
+        }
+
+        //test henrik
+        if (test == 4){
+
+            char city[100] = "lofthus";
+            
+       json jsonData = getCoordsFromLocation(network, city); 
+       latitude = jsonData["lat"];
+       longditude = jsonData["lon"];
+
+                   updateWeather(lcd, network, latitude, longditude);
+
+
+
+
+        }
+
+        //test martin
+        if (test == 5){
+            printf("Starting system...\n");
+            lcd.init();  // Initialize the LCD
+            lcd.display();  // Turn on the LCD display
+            lcd.clear();  // Clear any pre-existing data on the display
+
+            while (true) {
+                time_t now = time(NULL);  // Get the current time
+                struct tm *now_tm = localtime(&now);  // Convert time_t to tm struct
+
+                char buffer[32];  // Buffer to hold the time string
+                strftime(buffer, sizeof(buffer), "%a %d %b %H:%M", now_tm);  // Format the time e.g., "Fri 14 Apr 14:01"
+
+                lcd.setCursor(0, 0);  // Set cursor at the beginning of the first line
+                lcd.printf("%s", buffer);  // Display the formatted time on the LCD
+
+                ThisThread::sleep_for(1000ms);  // Wait for one minute
+
+            }
+        }
+
+        //printf("Test\n");
+        //ThisThread::sleep_for(1s);
+
+
+    } while(loop);
+
+     
+
+}
+
